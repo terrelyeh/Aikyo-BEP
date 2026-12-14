@@ -6,6 +6,11 @@ function isPosNum(v, max = 1e9) {
   return typeof v === 'number' && isFinite(v) && v >= 0 && v <= max;
 }
 
+// 小時、百分比允許一位小數（例：5.5 小時、6.2%）
+function round1(v) {
+  return Math.round(Number(v) * 10) / 10;
+}
+
 function validateConfig(cfg) {
   if (!cfg || typeof cfg !== 'object') return 'Config must be an object';
   if (!Array.isArray(cfg.flavors)) return 'flavors must be an array';
@@ -35,8 +40,16 @@ function validateConfig(cfg) {
   if (!d || typeof d !== 'object') return 'defaults missing';
   const o = d.operations;
   if (!o) return 'operations missing';
-  if (!isPosNum(o.days, 31)   || o.days <= 0)  return 'Invalid days';
-  if (!isPosNum(o.hours, 24)  || o.hours <= 0) return 'Invalid hours';
+  if (o.weekdayDays === undefined && o.days !== undefined) {
+    return '頁面版本過舊，請重新整理後再存檔';
+  }
+  if (!isPosNum(o.weekdayDays, 5))   return 'Invalid weekdayDays';
+  if (!isPosNum(o.weekdayHours, 24)) return 'Invalid weekdayHours';
+  if (!isPosNum(o.weekendDays, 2))   return 'Invalid weekendDays';
+  if (!isPosNum(o.weekendHours, 24)) return 'Invalid weekendHours';
+  if (o.weekdayDays * o.weekdayHours + o.weekendDays * o.weekendHours <= 0) {
+    return '每週營業時數必須大於 0';
+  }
   if (!isPosNum(o.ptPct, 100))                 return 'Invalid ptPct';
   if (!isPosNum(o.ptWage, 2000))               return 'Invalid ptWage';
   if (!isPosNum(o.ptCount, 50))                return 'Invalid ptCount';
@@ -73,9 +86,11 @@ function cleanConfig(cfg) {
     }))),
     defaults: {
       operations: {
-        days:    Math.round(Number(cfg.defaults.operations.days)),
-        hours:   Math.round(Number(cfg.defaults.operations.hours)),
-        ptPct:   Math.round(Number(cfg.defaults.operations.ptPct)),
+        weekdayDays:  Math.round(Number(cfg.defaults.operations.weekdayDays)),
+        weekdayHours: round1(cfg.defaults.operations.weekdayHours),
+        weekendDays:  Math.round(Number(cfg.defaults.operations.weekendDays)),
+        weekendHours: round1(cfg.defaults.operations.weekendHours),
+        ptPct:  Math.round(Number(cfg.defaults.operations.ptPct)),
         ptWage:  Math.round(Number(cfg.defaults.operations.ptWage)),
         ptCount: Math.round(Number(cfg.defaults.operations.ptCount))
       },

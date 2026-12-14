@@ -61,8 +61,10 @@
   ],
   "defaults": {
     "operations": {
-      "days": 24,
-      "hours": 9,
+      "weekdayDays": 4,
+      "weekdayHours": 5.5,
+      "weekendDays": 2,
+      "weekendHours": 6.5,
       "ptPct": 30,
       "ptWage": 200,
       "ptCount": 1
