@@ -287,6 +287,7 @@
             <span class="text-xs text-stone-100 bg-stone-700 rounded-full px-3 py-1">月食材成本約 <span class="num font-semibold text-white" id="bep_food_cost">0</span> 元</span>
           </div>
           <p id="var_zero_hint" class="hidden mt-2 text-xs text-rose-500">⚠ 變動成本率為 0%：尚未計入金流手續費與包材</p>
+          <p id="bep_note" class="hidden mt-2 text-sm text-rose-500"></p>
           <div id="b2b_contrib_row" class="hidden mt-2 flex justify-center">
             <span class="text-xs text-purple-600 bg-purple-50 rounded-full px-3 py-1">🍻 酒場月貢獻 <span id="b2b_contrib_display">0</span> 元（利潤）已抵固定成本</span>
           </div>
@@ -386,6 +387,7 @@
               <p class="text-sm text-stone-400">份 / 小時</p>
             </div>
           </div>
+          <p id="s_note" class="hidden mt-3 text-xs text-rose-500"></p>
         </div>
 
         <!-- 免責說明 -->
@@ -399,6 +401,7 @@
           <p class="section-label">損益敏感度</p>
           <p class="text-sm text-stone-400 mb-4" id="chart_desc">不同月營業額下的損益金額 — 綠色為獲利、紅色為虧損</p>
           <canvas id="bepChart" height="190"></canvas>
+          <p id="chart_note" class="hidden py-10 text-center text-sm text-rose-500"></p>
         </div>
 
         <!-- 成本結構圖 -->
@@ -1071,6 +1074,7 @@ function calc() {
   // 自訂 — user-defined per-cell mix
   let mixSum = 0;
   for (const row of customMix) for (const v of row) mixSum += (+v || 0);
+  const mixAllZero = !(mixSum > 0);
   if (mixSum === 0) mixSum = 1;
   const mixNorm = cells.map(c => (+customMix[c.f][c.t] || 0) / mixSum);
   const customPrice = cells.reduce((a, c, i) => a + mixNorm[i] * c.price, 0) || 1;
@@ -1091,6 +1095,23 @@ function calc() {
   const active = scenarios.find(s => s.key === currentScenario);
   const gm = active.gm;
   const bep = active.bep;
+
+  // 分母 ≤ 0 時不印 ∞ / NaN，改成一句白話
+  const bepOk = isFinite(bep);
+  const bepReason = bepOk ? ''
+    : (currentScenario === 'custom' && mixAllZero)
+      ? '銷售組合比例總和為 0，請先按「編輯比例」填入比例'
+      : '毛利率低於或等於變動成本率，賣越多也無法打平';
+  const bepZeroReason = (bepOk && bep <= 0)
+    ? (fixedTotal <= 0 ? '固定成本為 0，不需要營業額就能打平' : '酒場貢獻已抵掉全部固定成本，直營不需要營業額就能打平')
+    : '';
+  const hoursReason = days <= 0 ? '營業天數為 0，無法換算每日／每小時'
+    : totalHours <= 0 ? '營業時數為 0，無法換算每小時' : '';
+  // 月 / 日 / 時份數：任一分母 ≤ 0 回傳 null，畫面顯示「—」
+  const unitsOf = s => (isFinite(s.bep) && s.price > 0) ? s.bep / s.price : null;
+  const perDay  = m => (m !== null && days > 0) ? m / days : null;
+  const perHour = m => (m !== null && totalHours > 0) ? m / totalHours : null;
+  const show    = (v, f) => v === null ? '—' : f(v);
 
   // Update controls display
   document.getElementById('var_cost_display').textContent = Math.round(varCostRate * 100) + '%';
@@ -1126,14 +1147,14 @@ function calc() {
       ? '目標達成時 · 全通路營業額' : '損益平衡時 · 全通路營業額';
     const barRevenue   = cells.reduce((a, c, i) => a + b2bQtyEff[i] * c.price, 0);
     const totalRevenue = bep + barRevenue;
-    document.getElementById('b2b_total_direct').textContent = fmt(bep) + ' 元';
+    document.getElementById('b2b_total_direct').textContent = bepOk ? fmt(bep) + ' 元' : '—';
     document.getElementById('b2b_total_bar').textContent    = fmt(barRevenue) + ' 元';
-    document.getElementById('b2b_total_all').textContent    = fmt(totalRevenue) + ' 元';
+    document.getElementById('b2b_total_all').textContent    = bepOk ? fmt(totalRevenue) + ' 元' : '—';
     // 全通路毛利（扣變動成本、扣返利）÷ 全通路營業額；目標利潤 > 0 時分子含目標利潤
     const directGP = isFinite(bep) ? bep * (gm - varCostRate) : 0;
     const blendedGMRate = totalRevenue > 0 && isFinite(totalRevenue)
       ? (directGP + b2bContrib) / totalRevenue : 0;
-    document.getElementById('b2b_blended_gm').textContent  = (blendedGMRate * 100).toFixed(1) + '%';
+    document.getElementById('b2b_blended_gm').textContent  = bepOk ? (blendedGMRate * 100).toFixed(1) + '%' : '—';
     const totalRebate = cells.reduce((a, c, i) =>
       a + b2bQtyEff[i] * c.price * c.gm * B2B_REBATE, 0);
     document.getElementById('b2b_contrib_display').textContent = fmt(b2bContrib);
@@ -1205,8 +1226,13 @@ function calc() {
     badgeEl.className = 'inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-4';
     bepNumEl.style.color = '#E8744F';
   }
-  bepNumEl.textContent = fmt(bep);
+  bepNumEl.textContent = bepOk ? fmt(bep) : '—';
   document.getElementById('bep_food_cost').textContent = fmt(isFinite(bep) ? bep * (1 - gm) : 0);
+  const bepNote = document.getElementById('bep_note');
+  bepNote.textContent = bepReason || bepZeroReason;
+  bepNote.classList.toggle('hidden', !(bepReason || bepZeroReason));
+  bepNote.classList.toggle('text-rose-500', !!bepReason);
+  bepNote.classList.toggle('text-stone-500', !bepReason);
 
   // Formula display
   const numeratorLabel = b2bEnabled ? '直銷需承擔成本' : '固定成本';
@@ -1227,9 +1253,9 @@ function calc() {
     // Hide the 自訂 (sales mix) scenario from the reference comparison table —
     // it has its own dedicated 銷售組合 view.
     if (s.key === 'custom') return;
-    const monthly = s.bep / s.price;
-    const daily   = monthly / days;
-    const hourly  = monthly / totalHours;   // 用真實每月營業時數
+    const monthly = unitsOf(s);
+    const daily   = perDay(monthly);
+    const hourly  = perHour(monthly);   // 用真實每月營業時數
     const isActive = s.key === currentScenario;
     const tr = document.createElement('tr');
     tr.className = (isActive ? 'bg-orange-50 ' : '') + 'cursor-pointer hover:bg-stone-100 transition-colors duration-150';
@@ -1240,20 +1266,34 @@ function calc() {
       <td class="num py-2 pr-3 text-right text-stone-400">${(s.effectiveGM*100).toFixed(1)}%</td>
       <td class="num py-2 pr-3 text-right text-stone-500">${fmt(s.price)} 元</td>
       <td class="num py-2 pr-3 text-right text-stone-500">${fmt(monthlyCost)} 元</td>
-      <td class="num py-2 pr-3 text-right font-semibold ${isActive ? 'text-orange-700' : 'text-stone-700'}">${fmt(monthly)}</td>
-      <td class="num py-2 pr-3 text-right font-semibold ${isActive ? 'text-orange-700' : 'text-stone-700'}">${fmt(daily)}</td>
-      <td class="num py-2 text-right font-semibold ${isActive ? 'text-orange-700' : 'text-stone-700'}">${fmtDec(hourly, 2)}</td>
+      <td class="num py-2 pr-3 text-right font-semibold ${isActive ? 'text-orange-700' : 'text-stone-700'}">${show(monthly, fmt)}</td>
+      <td class="num py-2 pr-3 text-right font-semibold ${isActive ? 'text-orange-700' : 'text-stone-700'}">${show(daily, fmt)}</td>
+      <td class="num py-2 text-right font-semibold ${isActive ? 'text-orange-700' : 'text-stone-700'}">${show(hourly, v => fmtDec(v, 2))}</td>
     `;
     tbody.appendChild(tr);
   });
 
   // Active scenario cards
-  const mSales = bep / active.price;
-  document.getElementById('s_monthly').textContent = fmt(mSales);
-  document.getElementById('s_daily').textContent   = fmt(mSales / days);
-  document.getElementById('s_hourly').textContent  = fmtDec(mSales / totalHours, 2);
+  const mSales = unitsOf(active);
+  document.getElementById('s_monthly').textContent = show(mSales, fmt);
+  document.getElementById('s_daily').textContent   = show(perDay(mSales), fmt);
+  document.getElementById('s_hourly').textContent  = show(perHour(mSales), v => fmtDec(v, 2));
+  const sNote = document.getElementById('s_note');
+  sNote.textContent = [bepReason, hoursReason].filter(Boolean).join('；');
+  sNote.classList.toggle('hidden', !(bepReason || hoursReason));
 
-  // P&L Sensitivity Chart
+  // P&L Sensitivity Chart — 打不平（∞）或 BEP = 0 時 X 軸沒有範圍，隱藏圖改顯示一句話
+  const chartNote = document.getElementById('chart_note');
+  const chartCanvas = document.getElementById('bepChart');
+  const chartReason = bepReason || bepZeroReason;
+  chartNote.textContent = chartReason;
+  chartNote.classList.toggle('hidden', !chartReason);
+  chartNote.classList.toggle('text-rose-500', !!bepReason);
+  chartNote.classList.toggle('text-stone-500', !bepReason);
+  chartCanvas.style.display = chartReason ? 'none' : '';
+  if (chartReason) {
+    if (chart) { chart.destroy(); chart = null; }
+  } else {
   // X axis: monthly revenue from 0 to 2x BEP, step = bep/20
   const steps = 30;
   const maxRev = bep * 2;
@@ -1365,6 +1405,7 @@ function calc() {
       }
     }
   });
+  }
 
   // Cost bars
   const costItems = [
@@ -1378,7 +1419,7 @@ function calc() {
   const barsEl = document.getElementById('cost_bars');
   barsEl.innerHTML = '';
   costItems.forEach(item => {
-    const pct = (item.value / fixedTotal * 100).toFixed(1);
+    const pct = (fixedTotal > 0 ? item.value / fixedTotal * 100 : 0).toFixed(1);  // 固定成本全 0 時不出現 NaN%
     barsEl.innerHTML += `
       <div>
         <div class="flex justify-between text-sm mb-1.5">
