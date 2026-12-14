@@ -115,7 +115,7 @@ function cleanConfig(cfg) {
       },
       b2b: cfg.defaults.b2b ? {
         rebate: Math.round(Number(cfg.defaults.b2b.rebate))
-      } : { rebate: 15 },
+      } : { rebate: 10 },   // 沒送 b2b 時用預設返利 10%（與 index.html／config.json 一致）
       b2bRevenue: Math.round(Number(cfg.defaults.b2bRevenue) || 0),
       ...(cfg.defaults.salesMix ? {
         // 對齊 flavors × types：多的截掉、缺的補 0（避免舊形狀殘留造成錯位）

@@ -1,6 +1,6 @@
 # CLAUDE.md — Project Context
 
-> Last updated: 2026-12-14（酒場逐品項算法也先扣變動成本、備用預設值對齊 config、拿掉頁首日期標籤）
+> Last updated: 2026-12-14（第四輪：營運設定卡預設收起、營業時間 6／7 小時、兼職 26 小時、酒場返利 10%）
 
 ## Project Overview
 
