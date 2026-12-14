@@ -1125,18 +1125,15 @@ function calc() {
   const customGM    = cells.reduce((a, c, i) => a + mixNorm[i] * c.price * c.gm, 0) / customPrice;
 
   // 酒場：有填總營業額（> 0）→ 總營業額 × 銷售組合平均毛利率（已扣變動成本）；
-  // 沒填 → 逐品項月售量 × 售價 × 毛利率。兩種都再扣「返還毛利的 X%」
+  // 沒填 → 逐品項月售量 × 售價 ×（毛利率 − 變動成本率）。兩種都再扣「返還毛利的 X%」
   const b2bRevInput   = Math.max(0, +document.getElementById('b2b_revenue').value || 0);
   const useB2BRevenue = b2bEnabled && b2bRevInput > 0;
   const mixEffGM      = mixAllZero ? 0 : Math.max(0, customGM - varCostRate);
   const b2bRevGP      = useB2BRevenue ? b2bRevInput * mixEffGM : 0;
   const b2bQtyEff = cells.map(c => (b2bEnabled && !useB2BRevenue && c.active) ? (b2bQty[c.f][c.t] || 0) : 0);
-  const b2bContribPer = cells.map((c, i) =>
-    b2bQtyEff[i] * c.price * c.gm * (1 - B2B_REBATE)
-  );
-  const b2bContrib = useB2BRevenue
-    ? b2bRevGP * (1 - B2B_REBATE)
-    : b2bContribPer.reduce((a, b) => a + b, 0);
+  const b2bGPPer  = cells.map((c, i) => b2bQtyEff[i] * c.price * Math.max(0, c.gm - varCostRate));
+  const b2bGP     = useB2BRevenue ? b2bRevGP : b2bGPPer.reduce((a, b) => a + b, 0);
+  const b2bContrib = b2bGP * (1 - B2B_REBATE);
   const directFC   = Math.max(0, fixedTotal - b2bContrib);
   // 月售量收合標題：只計在賣的口味 × 品項；改用總營業額時標示份數不計
   const b2bQtyTotal = cells.reduce((a, c) => a + (c.active ? (+b2bQty[c.f][c.t] || 0) : 0), 0);
@@ -1258,8 +1255,7 @@ function calc() {
     const blendedGMRate = totalRevenue > 0 && isFinite(totalRevenue)
       ? (directGP + b2bContrib) / totalRevenue : 0;
     document.getElementById('b2b_blended_gm').textContent  = bepOk ? (blendedGMRate * 100).toFixed(1) + '%' : '—';
-    const totalRebate = useB2BRevenue ? b2bRevGP * B2B_REBATE
-      : cells.reduce((a, c, i) => a + b2bQtyEff[i] * c.price * c.gm * B2B_REBATE, 0);
+    const totalRebate = b2bGP * B2B_REBATE;
     document.getElementById('b2b_contrib_display').textContent = fmt(b2bContrib);
     // Group impact rows by type for readability
     const cellRowsByType = types.map((tp, ti) => {
@@ -1268,7 +1264,7 @@ function calc() {
         .filter(({ c, i }) => c.t === ti && b2bQtyEff[i] > 0)
         .map(({ c, i }) => `
           <div class="flex justify-between text-stone-400">
-            <span>${escapeHtml(c.flavorName)} ${b2bQtyEff[i]} 份・愛嬌毛利</span><span class="num">+${fmt(b2bContribPer[i])} 元</span>
+            <span>${escapeHtml(c.flavorName)} ${b2bQtyEff[i]} 份・愛嬌毛利</span><span class="num">+${fmt(b2bGPPer[i])} 元</span>
           </div>
         `).join('');
       return rows ? `
