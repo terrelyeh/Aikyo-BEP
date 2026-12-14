@@ -62,8 +62,7 @@
     <div class="mb-10 relative">
       <a href="https://aikyo-pos.vercel.app/" target="_blank" rel="noopener" class="absolute top-0 right-0 tag bg-stone-100 text-stone-500 hover:bg-stone-200 hover:text-stone-700 transition-colors duration-150">愛嬌青春 POS ↗</a>
       <div class="flex flex-wrap items-center gap-2 mb-3">
-        <span class="tag bg-orange-100 text-orange-700">保守版</span>
-        <span class="tag bg-stone-100 text-stone-600">正職 cover 50%</span>
+        <span class="tag bg-stone-100 text-stone-600" id="tag_staff">正職＋兼職 40 小時／月</span>
         <span class="tag bg-stone-100 text-stone-600">2026-02-23</span>
       </div>
       <h1 class="text-3xl lg:text-4xl font-bold mb-2">愛嬌損益平衡分析</h1>
@@ -278,6 +277,7 @@
           <div class="mt-3 flex justify-center">
             <span class="text-xs text-stone-100 bg-stone-700 rounded-full px-3 py-1">月食材成本約 <span class="num font-semibold text-white" id="bep_food_cost">0</span> 元</span>
           </div>
+          <p id="var_zero_hint" class="hidden mt-2 text-xs text-rose-500">⚠ 變動成本率為 0%：尚未計入金流手續費與包材</p>
           <div id="b2b_contrib_row" class="hidden mt-2 flex justify-center">
             <span class="text-xs text-purple-600 bg-purple-50 rounded-full px-3 py-1">🍻 酒場月貢獻 <span id="b2b_contrib_display">0</span> 元（利潤）已抵固定成本</span>
           </div>
@@ -1057,6 +1057,9 @@ function calc() {
 
   // Update controls display
   document.getElementById('var_cost_display').textContent = Math.round(varCostRate * 100) + '%';
+  document.getElementById('var_zero_hint').classList.toggle('hidden', varCostRate !== 0);
+  document.getElementById('tag_staff').textContent =
+    [fulltime > 0 ? '正職' : '', ptHours > 0 ? '兼職 ' + ptHours + ' 小時／月' : ''].filter(Boolean).join('＋') || '未設定人事';
   document.getElementById('month_days_display').textContent = fmtDec(days, 1) + ' 天';
   document.getElementById('total_hours_display').textContent = fmtDec(totalHours, 1) + ' 小時';
   document.getElementById('pt_cost_display').textContent = fmt(ptCost) + ' 元';
