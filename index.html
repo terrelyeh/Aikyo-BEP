@@ -113,11 +113,11 @@
           <div id="b2b_settings" class="space-y-3 hidden">
             <div class="rounded-lg bg-purple-50 border border-purple-100 px-3 py-2.5">
               <div class="flex items-center justify-between mb-1.5">
-                <p class="text-xs font-semibold text-purple-700">🍻 酒場銷售返利 <span class="num" id="b2b_rebate_title">15</span>%</p>
+                <p class="text-xs font-semibold text-purple-700">🍻 酒場返利：返還毛利的 <span class="num" id="b2b_rebate_title">15</span>%</p>
                 <span class="num text-xs font-semibold text-purple-700" id="b2b_rebate_display">15%</span>
               </div>
               <input type="range" id="b2b_rebate" min="0" max="50" value="15" step="1" oninput="calc()" class="w-full cursor-pointer" style="accent-color:#9333EA" />
-              <p class="text-xs text-stone-500 leading-relaxed mt-2">酒場每賣一份，返還 <span class="num font-semibold text-purple-700" id="b2b_rebate_desc">15</span>% 毛利給酒場。填入預計月售量，計算酒場貢獻可抵多少固定成本。</p>
+              <p class="text-xs text-stone-500 leading-relaxed mt-2">酒場每賣一份，返還毛利的 <span class="num font-semibold text-purple-700" id="b2b_rebate_desc">15</span>% 給酒場。填入預計月售量，計算酒場貢獻可抵多少固定成本。</p>
             </div>
             <div id="b2b_qty_container" class="space-y-3"></div>
             <div class="rounded-lg bg-stone-50 px-3 py-2.5 text-xs text-stone-500 space-y-1.5" id="b2b_impact"></div>
@@ -1181,7 +1181,7 @@ function calc() {
         <span>酒場銷售總營業額</span><span class="num">${fmt(barRevenue)} 元</span>
       </div>
       <div class="border-t border-stone-200 mt-1.5 pt-1.5 flex justify-between text-stone-400">
-        <span>返利給酒場員工（${Math.round(B2B_REBATE * 100)}%）</span><span class="text-rose-400 num">−${fmt(totalRebate)} 元</span>
+        <span>返利給酒場（返還毛利的 ${Math.round(B2B_REBATE * 100)}%）</span><span class="text-rose-400 num">−${fmt(totalRebate)} 元</span>
       </div>
       <div class="border-t border-stone-200 mt-1.5 pt-1.5 space-y-1">${itemRows}</div>
       <div class="border-t border-stone-200 mt-1.5 pt-1.5 flex justify-between items-center font-bold text-base">
