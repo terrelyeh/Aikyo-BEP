@@ -86,7 +86,7 @@ function cleanConfig(cfg) {
     types:   cfg.types.map(tp => ({ name: String(tp.name).trim() })),
     matrix:  cfg.matrix.map(row => row.map(cell => ({
       price: Math.round(Number(cell.price)),
-      gm:    Math.round(Number(cell.gm))
+      gm:    round1(cell.gm)   // 由食材成本反推的毛利率會有 1 位小數
     }))),
     defaults: {
       operations: {

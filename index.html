@@ -745,12 +745,15 @@ function renderMatrix() {
           </div>
           <div class="flex items-center justify-between mb-1">
             <span class="text-xs text-stone-500">毛利率</span>
-            <span class="num text-xs font-semibold" id="gm_display_${fi}_${ti}" style="color:${fc.hex}">${cell.gm}%</span>
+            <span class="num text-xs font-semibold" id="gm_display_${fi}_${ti}" style="color:${fc.hex}">${fmtGm(cell.gm)}</span>
           </div>
           <input type="range" id="gm_${fi}_${ti}" min="0" max="100" value="${cell.gm}" step="1" oninput="onCellGmChange(${fi},${ti})" class="w-full cursor-pointer" style="accent-color:${fc.hex}" />
           <div class="flex items-center justify-between mt-1 text-xs text-stone-400">
             <span>食材成本</span>
-            <span class="num" id="cost_display_${fi}_${ti}">${fmt(cell.price * (1 - cell.gm / 100))} 元 / 份</span>
+            <div class="flex items-center gap-1">
+              <input type="number" id="cost_${fi}_${ti}" value="${cellCost(cell)}" min="0" max="10000" step="1" onchange="onCellCostChange(${fi},${ti})" title="輸入食材成本，自動反推毛利率" style="width:64px;font-size:12px;padding:2px 6px" />
+              <span>元 / 份</span>
+            </div>
           </div>
         </div>
       `;
@@ -774,13 +777,34 @@ function onCellPriceChange(f, t) {
 }
 function onCellGmChange(f, t) {
   matrix[f][t].gm = +document.getElementById(`gm_${f}_${t}`).value;
-  document.getElementById(`gm_display_${f}_${t}`).textContent = matrix[f][t].gm + '%';
+  document.getElementById(`gm_display_${f}_${t}`).textContent = fmtGm(matrix[f][t].gm);
   updateCellCostDisplay(f, t);
   calc();
 }
+// 食材成本 → 反推毛利率：毛利率 = 1 − 成本 ÷ 售價（取到小數 1 位，夾在 0–100%）
+function onCellCostChange(f, t) {
+  const el = document.getElementById(`cost_${f}_${t}`);
+  const cost = parseFloat(el.value);
+  const price = matrix[f][t].price;
+  if (!(price > 0)) {
+    showToast('售價為 0，無法用食材成本反推毛利率，請先填售價', 'error');
+  } else if (isFinite(cost)) {
+    const gm = Math.round(Math.min(100, Math.max(0, (1 - cost / price) * 100)) * 10) / 10;
+    matrix[f][t].gm = gm;
+    document.getElementById(`gm_${f}_${t}`).value = gm;
+    document.getElementById(`gm_display_${f}_${t}`).textContent = fmtGm(gm);
+  }
+  updateCellCostDisplay(f, t);  // 回填實際採用的成本（例：成本 > 售價時夾到等於售價）
+  calc();
+}
+function cellCost(cell) {
+  const c = cell.price * (1 - cell.gm / 100);
+  return isFinite(c) ? Math.round(c) : 0;
+}
+function fmtGm(gm) { return +(+gm).toFixed(1) + '%'; }
 function updateCellCostDisplay(f, t) {
-  const el = document.getElementById(`cost_display_${f}_${t}`);
-  if (el) el.textContent = fmt(matrix[f][t].price * (1 - matrix[f][t].gm / 100)) + ' 元 / 份';
+  const el = document.getElementById(`cost_${f}_${t}`);
+  if (el) el.value = cellCost(matrix[f][t]);
 }
 
 function renderB2BQty() {
