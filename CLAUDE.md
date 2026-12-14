@@ -1,6 +1,6 @@
 # CLAUDE.md — Project Context
 
-> Last updated: 2026-12-14（其他固定成本、食材成本反推毛利率、兼職涵蓋率、分母 ≤ 0 防呆、酒場月售量對齊）
+> Last updated: 2026-12-14（營業時間預設、兼職 24 小時、產品「目前在賣」勾選與預設收起、版面收緊）
 
 ## Project Overview
 
@@ -20,12 +20,12 @@
 
 ```jsonc
 {
-  "flavors": [{ "name": "牛奶" }, ...],          // 口味（1–5）
-  "types":   [{ "name": "🍦 霜淇淋" }, ...],      // 品項類型（1–4）
+  "flavors": [{ "name": "牛奶", "active": true }, ...],     // 口味（1–5）；active = 目前在賣，缺省視為 true
+  "types":   [{ "name": "🍦 霜淇淋", "active": true }, ...], // 品項類型（1–4）；同上
   "matrix":  [[{ "price": 130, "gm": 70 }, ...]], // flavors × types；gm 可有 1 位小數（食材成本反推）
   "defaults": {
-    "operations": { "weekdayDays": 4, "weekdayHours": 5.5, "weekendDays": 2, "weekendHours": 6.5 },
-    "staffing":   { "fulltimeCost": 50400, "ptHours": 40, "ptWage": 200, "ptOnCostPct": 6.2 },
+    "operations": { "weekdayDays": 4, "weekdayHours": 5.5, "weekendDays": 2, "weekendHours": 6.5 },  // 週一公休；週二～五 12:00–17:30、週六日 11:00–17:30
+    "staffing":   { "fulltimeCost": 50400, "ptHours": 24, "ptWage": 200, "ptOnCostPct": 6.2 },
     "fixedCosts": { "rent": 13000, "utilities": 4400, "depreciation": 11590, "depreciationEnabled": false, "other": 0 },  // other 可缺省 = 0
     "b2b":        { "rebate": 15 },
     "salesMix":   [[40, 20, 0, 0], [10, 10, 0, 0]]  // 跟 matrix 同形狀（flavors × types）
@@ -33,7 +33,7 @@
 }
 ```
 
-**舊格式轉換**（`applyDefaults()`）：舊版 `operations.days/hours/ptPct/ptCount`、`fixedCosts.fulltime` 仍可讀 —— 正職取 `fixedCosts.fulltime`、兼職時薪取 `operations.ptWage`，營業時間 / 兼職時數 / 負擔率改用 HTML 內建預設值；`salesMix` 形狀不符時依索引對齊、缺的補 0。Server 收到舊格式（沒有 `weekdayDays` 或 `staffing`）會回 400「頁面版本過舊，請重新整理」，不會寫入。
+**舊格式轉換**（`applyDefaults()`）：舊版 `operations.days/hours/ptPct/ptCount`、`fixedCosts.fulltime` 仍可讀 —— 正職取 `fixedCosts.fulltime`、兼職時薪取 `operations.ptWage`，營業時間 / 兼職時數 / 負擔率改用 HTML 內建預設值；`salesMix` 形狀不符時依索引對齊、缺的補 0；`flavors[i].active` / `types[j].active` 缺省一律當作在賣。Server 收到舊格式（沒有 `weekdayDays` 或 `staffing`）會回 400「頁面版本過舊，請重新整理」，不會寫入。
 
 ## Directory Structure
 
@@ -65,18 +65,18 @@
 | 區塊 | 說明 |
 |---|---|
 | Password Gate | SHA-256 密碼閘門，通過後 `sessionStorage` 記住 |
-| Header | 標題、人事標籤（跟參數連動，例「正職＋兼職 40 小時／月」）、POS 外連結 |
+| Header | 標題、人事標籤（跟參數連動，例「正職＋兼職 24 小時／月」）、POS 外連結 |
 | LEFT: Controls | 左欄 360px，5 張卡片由上到下 |
 | RIGHT: Results | 右欄自適應，結果即時更新 |
 | Footer | 免責聲明、GitHub 連結 |
 
 ### 左側控制卡片（5 張）
 
-1. **產品設定** — 口味 × 品項矩陣（從 `config.json` 載入），每格可調售價 + 毛利率 slider，或直接輸入食材成本反推毛利率（售價 0 時不反推）；右上角 `✏️ 編輯口味/品項` → modal 增刪改名 + 寫回 GitHub（salesMix 會跟著改形狀）
+1. **產品設定**（預設收起，點標題展開；同一 session 記住展開）— 「目前在賣」口味／品項各一排勾選框（`💾 存為預設值`）＋口味 × 品項矩陣（從 `config.json` 載入），每格可調售價 + 毛利率 slider，或直接輸入食材成本反推毛利率（售價 0 時不反推）；右上角 `✏️ 編輯口味/品項` → modal 增刪改名 + 寫回 GitHub（salesMix 會跟著改形狀）
 2. **通路設定** — 酒場合作 B2B toggle（選用模組），開啟後每格月售量輸入，返利比例可調（預設 15%）
-3. **營運設定** — 每週平日天數 / 平日每天小時 / 每週週末天數 / 週末每天小時；自動顯示每月營業天數與時數（每週合計 × 52 ÷ 12）；`💾 存為預設值`
+3. **營運設定** — 每週平日天數 / 平日每天小時 / 每週週末天數 / 週末每天小時（預設週一公休：週二～五 12:00–17:30 = 4 天 × 5.5h、週六日 11:00–17:30 = 2 天 × 6.5h）；自動顯示每月營業天數與時數（每週合計 × 52 ÷ 12）；`💾 存為預設值`
 4. **變動成本** — 每筆交易變動成本率 slider（0-30%），含可收合的參考區間
-5. **每月固定成本** — 房租、水電、折舊（toggle）、其他固定成本（單一金額）、正職每月成本（含公司負擔）、兼職（每月時數 / 時薪 / 公司負擔率，下方顯示涵蓋率；正職 0 且涵蓋 < 100% 紅字）；`💾 存為預設值`
+5. **每月固定成本** — 房租、水電、折舊（toggle）、其他固定成本（單一金額）、正職每月成本（含公司負擔）、兼職（每月時數 / 時薪 / 公司負擔率；時數預設 24 = 正職每週上 5 天、兼職補 1 天的平日 5.5h × 52 ÷ 12 ≈ 23.8；下方顯示涵蓋率；正職 0 且涵蓋 < 100% 紅字）；`💾 存為預設值`
 
 ### 右側結果區塊
 
@@ -105,7 +105,8 @@
 固定成本 = 房租 + 水電 + 折舊(可關) + 其他固定成本 + 正職每月成本 + 兼職月成本
 ```
 
-- **分母 ≤ 0 不印 ∞／NaN**：BEP 為 Infinity（毛利率 ≤ 變動成本率、或銷售組合全 0）→ 數字顯示「—」，`bep_note`／`s_note`／`chart_note` 顯示原因、敏感度圖隱藏；營業天數／時數為 0 → 每日／每小時顯示「—」；BEP = 0（固定成本全 0 或酒場貢獻已抵掉）→ 圖隱藏並說明
+- **目前在賣（active）**：`getCells()` 每格帶 `active = flavors[f].active && types[t].active`。沒勾的格子：銷售組合比例視為 0、其餘重新正規化；「全 X」「平均混合」只用在賣的格子（整排沒在賣的「全 X」不列，選中時退回平均混合）；酒場貢獻也不計。價格、毛利率、比例、酒場月售量都保留
+- **分母 ≤ 0 不印 ∞／NaN**：BEP 為 Infinity（毛利率 ≤ 變動成本率、銷售組合全 0、或沒有任何在賣的口味／品項）→ 數字顯示「—」，`bep_note`／`s_note`／`chart_note` 顯示原因、敏感度圖隱藏；營業天數／時數為 0 → 每日／每小時顯示「—」；BEP = 0（固定成本全 0 或酒場貢獻已抵掉）→ 圖隱藏並說明
 
 - 敏感度圖的損益線用「固定成本 − 酒場貢獻」，所以交叉點 = BEP 數字
 - 全通路綜合毛利率 =（直營毛利（扣變動成本）+ 酒場貢獻）÷ 全通路營業額
@@ -115,6 +116,7 @@
 - `checkPW()` — 密碼驗證（SHA-256），通過後把原始密碼存 `sessionStorage.aikyo_pw` 以供 API 認證
 - `bootstrap()` — fetch `config.json` → `applyDefaults()` 把 `defaults.*` 套到 input value（含舊格式轉換）→ 渲染所有動態區塊 → `calc()`
 - `calc()` — 主計算函式，所有輸入 `onchange` / `oninput` 都呼叫它，內部用 `getCells()` 攤平的口味 × 品項格子
+- `renderActiveToggles` / `onActiveToggle(kind, i, on)` — 「目前在賣」勾選框，改完重渲染並 `calc()`（不自動存檔）
 - `renderMatrix` / `renderB2BQty` / `renderScenarioButtons` / `renderCustomMix` — 依 `flavors` × `types` 重渲染對應區塊
 - `setScenario(key)` — `'type_<i>' | 'flavor_<i>' | 'avg' | 'custom'`
 - `readCurrentConfig()` — 從目前所有 inputs 組出完整 config 物件
