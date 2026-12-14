@@ -74,31 +74,50 @@
       <div class="space-y-3">
 
         <!-- 產品設定 -->
+        <!-- 兩種模式：簡易（預設，只填平均毛利率＋平均單價）／進階（口味 × 品項，預設收起）。切換不丟資料 -->
         <div class="card p-4" id="card_products">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <button onclick="toggleCard('products')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
               <svg id="card_products_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               <p class="section-label group-hover:text-stone-700 transition-colors" style="margin-bottom:0">產品設定</p>
             </button>
-            <button onclick="openItemsModal()" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="編輯口味與品項">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-              編輯口味/品項
+            <div class="inline-flex bg-stone-200 rounded-full p-0.5 gap-0.5">
+              <button onclick="setProductMode('simple')" id="pm_simple" class="text-xs font-semibold px-2.5 py-1 rounded-full transition-colors cursor-pointer" title="只填平均毛利率與平均單價">簡易</button>
+              <button onclick="setProductMode('advanced')" id="pm_advanced" class="text-xs font-semibold px-2.5 py-1 rounded-full transition-colors cursor-pointer" title="口味 × 品項、目前在賣、銷售組合">進階</button>
+            </div>
+            <button onclick="saveDefaults('products')" id="save_prod_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2 py-1 transition-colors duration-150 cursor-pointer" title="把目前的產品設定（模式、平均毛利率／單價、在賣勾選）存為預設值">
+              <span id="save_prod_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
+              <span id="save_prod_label">💾 存為預設值</span>
             </button>
           </div>
+          <!-- 簡易模式：兩個數字；初始值 = 預設銷售組合的混合毛利率 69.8%、平均單價 178 元（月營業額 ÷ 月份數 = 177.5） -->
+          <div id="simple_body" class="mt-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-base text-stone-600">平均毛利率</span>
+              <div class="flex items-center gap-1"><input type="number" id="simple_gm" value="69.8" min="0" max="100" step="0.1" oninput="calc()" /> <span class="text-sm text-stone-400">%</span></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-base text-stone-600">平均單價</span>
+              <div class="flex items-center gap-1"><input type="number" id="simple_price" value="178" min="1" max="10000" step="1" oninput="calc()" /> <span class="text-sm text-stone-400">元／份</span></div>
+            </div>
+            <p class="text-xs text-stone-400">要看各口味、品項的明細，切到「進階」</p>
+          </div>
+          <div id="adv_wrap" class="hidden">
           <div id="card_products_body" class="hidden mt-3">
+            <div class="flex justify-end mb-2">
+              <button onclick="openItemsModal()" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="編輯口味與品項">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                編輯口味/品項
+              </button>
+            </div>
             <!-- 目前在賣：口味 / 品項各一排勾選框；沒勾的不計入銷售組合、毛利率、BEP（資料保留） -->
             <div class="mb-3 rounded-lg bg-stone-50 px-3 py-2 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-stone-600">目前在賣</span>
-                <button onclick="saveDefaults('products')" id="save_prod_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2 py-0.5 transition-colors duration-150 cursor-pointer" title="把目前勾選的在賣口味／品項存為預設值">
-                  <span id="save_prod_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
-                  <span id="save_prod_label">💾 存為預設值</span>
-                </button>
-              </div>
+              <span class="text-xs font-semibold text-stone-600">目前在賣</span>
               <div id="active_toggles" class="space-y-1"></div>
               <p class="text-xs text-stone-400">沒勾的不計入銷售組合與損益平衡，價格、比例、月售量都會保留</p>
             </div>
             <div id="matrix_container" class="space-y-3"></div>
+          </div>
           </div>
         </div>
 
@@ -130,8 +149,8 @@
               <input type="range" id="b2b_rebate" min="0" max="50" value="10" step="1" oninput="calc()" class="w-full cursor-pointer" style="accent-color:#9333EA" />
               <p class="text-xs text-stone-500 leading-relaxed mt-2">酒場每賣一份，返還毛利的 <span class="num font-semibold text-purple-700" id="b2b_rebate_desc">10</span>% 給酒場。填入預計月售量或月總營業額，計算酒場貢獻可抵多少固定成本。</p>
             </div>
-            <!-- 各品項月售量：預設收起，標題顯示目前總份數（只計在賣的口味 × 品項） -->
-            <div>
+            <!-- 各品項月售量：預設收起，標題顯示目前總份數（只計在賣的口味 × 品項）；簡易模式隱藏（資料保留） -->
+            <div id="b2b_qty_wrap">
               <button onclick="toggleCard('b2bqty')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
                 <svg id="card_b2bqty_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 <span class="text-xs font-semibold text-stone-600 group-hover:text-stone-800 transition-colors" id="b2b_qty_title">各品項月售量（共 0 份）</span>
@@ -152,19 +171,19 @@
           </div>
         </div>
 
-        <!-- 營運設定（預設收起；收起時標題列只顯示每月營業天數與時數） -->
+        <!-- 營運設定（預設收起；收起時標題下方顯示每月營業天數與時數，存檔按鈕一直在標題列） -->
         <div class="card p-4">
           <div class="flex items-center justify-between">
             <button onclick="toggleCard('ops')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
               <svg id="card_ops_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               <p class="section-label group-hover:text-stone-700 transition-colors" style="margin-bottom:0">營運設定</p>
             </button>
-            <span id="card_ops_summary" class="num text-xs font-semibold text-stone-600">每月營業 26 天、共 164.7 小時</span>
-            <button onclick="saveDefaults('operations')" id="save_ops_btn" class="hidden flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的值存為預設值">
+            <button onclick="saveDefaults('operations')" id="save_ops_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的值存為預設值">
               <span id="save_ops_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
               <span id="save_ops_label">💾 存為預設值</span>
             </button>
           </div>
+          <p id="card_ops_summary" class="num mt-1.5 pl-4 text-xs font-semibold text-stone-600">每月營業 26 天、共 164.7 小時</p>
           <div id="card_ops_body" class="hidden mt-3 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">每週平日營業天數</span>
@@ -255,42 +274,72 @@
               </div>
               <p class="text-xs text-stone-400 mt-1">保險、記帳、網路、POS 月費…合計填一個數字</p>
             </div>
+            <!-- 正職薪資（預設收起；收起時標題列只顯示「正職每月成本 約 X 元」） -->
             <div class="border-t border-stone-100 pt-3">
-              <div class="flex items-center justify-between">
-                <span class="text-base text-stone-600">正職每月成本（含公司負擔）</span>
-                <div class="flex items-center gap-1"><input type="number" id="fulltime" value="50400" min="0" max="200000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+              <button onclick="toggleCard('ft')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
+                <svg id="card_ft_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                <span id="card_ft_title" class="hidden text-base text-stone-600 group-hover:text-stone-800 transition-colors">正職薪資</span>
+                <span id="card_ft_summary" class="num text-base text-stone-600 group-hover:text-stone-800 transition-colors">正職每月成本 約 50,390 元</span>
+              </button>
+              <div id="card_ft_body" class="hidden mt-2 space-y-2">
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">本薪</span>
+                  <div class="flex items-center gap-1"><input type="number" id="ft_base" value="40000" min="0" max="200000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+                </div>
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">伙食費</span>
+                  <div class="flex items-center gap-1"><input type="number" id="ft_meal" value="2167" min="0" max="10000" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+                </div>
+                <p class="text-xs text-stone-400 pl-2">每天 100 × 21.67 天 ≈ 2,167</p>
+                <div class="flex items-center justify-between pl-2 gap-2">
+                  <span class="text-sm text-stone-600 leading-snug">公司負擔率<br><span class="text-xs text-stone-400">勞保、健保、勞退、職災合計</span></span>
+                  <div class="flex items-center gap-1 shrink-0"><input type="number" id="ft_oncost" value="19.5" min="0" max="60" step="0.1" onchange="calc()" /> <span class="text-sm text-stone-400">%</span></div>
+                </div>
+                <p class="text-xs text-stone-400 pl-2 leading-relaxed">負擔率為 2026 年勞保、健保、勞退、職災概算。本薪和伙食費都填 0 = 沒有正職（全兼職）</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-semibold text-stone-700">正職每月成本</span>
+                  <span class="num text-sm font-semibold text-orange-600" id="ft_cost_display">50,390 元</span>
+                </div>
+                <p class="num text-xs text-stone-400" id="ft_cost_formula">(40,000 + 2,167) × (1 + 19.5%)</p>
               </div>
-              <p class="text-xs text-stone-400 mt-1 leading-relaxed">本薪 40,000＋伙食費約 2,167（每天 100 × 21.67 天）＋公司負擔（勞保、健保、勞退、職災），2026 年估算</p>
             </div>
-            <div class="border-t border-stone-100 pt-3 space-y-2">
-              <p class="text-base text-stone-600">兼職</p>
-              <div class="flex items-center justify-between pl-2">
-                <span class="text-sm text-stone-600">每月時數</span>
-                <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="26" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+            <!-- 兼職（預設收起；收起時標題列只顯示「兼職每月成本 約 Y 元」） -->
+            <div class="border-t border-stone-100 pt-3">
+              <button onclick="toggleCard('pt')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
+                <svg id="card_pt_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                <span id="card_pt_title" class="hidden text-base text-stone-600 group-hover:text-stone-800 transition-colors">兼職</span>
+                <span id="card_pt_summary" class="num text-base text-stone-600 group-hover:text-stone-800 transition-colors">兼職每月成本 約 5,522 元</span>
+              </button>
+              <div id="card_pt_body" class="hidden mt-2 space-y-2">
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">每月時數</span>
+                  <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="26" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+                </div>
+                <p class="text-xs text-stone-400 pl-2">預設：正職每週上 5 天，兼職補 1 天＝平日 6 小時 × 52 ÷ 12 = 26</p>
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">時薪</span>
+                  <div class="flex items-center gap-1"><input type="number" id="pt_wage" value="200" min="0" max="2000" step="5" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+                </div>
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">公司負擔率</span>
+                  <div class="flex items-center gap-1"><input type="number" id="pt_oncost" value="6.2" min="0" max="100" step="0.1" onchange="calc()" /> <span class="text-sm text-stone-400">%</span></div>
+                </div>
+                <p class="text-xs text-stone-400 pl-2 leading-relaxed">6.2% 只含職災 0.19%＋勞退 6%。若加勞健保約 19.8%（概算：勞保＋就保 12.5% × 70%、職災 0.19%、健保 5.17% × 60% × 1.56、勞退 6%）</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-semibold text-stone-700">兼職每月成本</span>
+                  <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">5,522 元</span>
+                </div>
+                <p class="num text-xs text-stone-400" id="pt_hours_display">26 小時 × 200 元 × (1 + 6.2%)</p>
+                <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 16%</p>
               </div>
-              <p class="text-xs text-stone-400 pl-2">預設：正職每週上 5 天，兼職補 1 天＝平日 6 小時 × 52 ÷ 12 = 26</p>
-              <div class="flex items-center justify-between pl-2">
-                <span class="text-sm text-stone-600">時薪</span>
-                <div class="flex items-center gap-1"><input type="number" id="pt_wage" value="200" min="0" max="2000" step="5" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
-              </div>
-              <div class="flex items-center justify-between pl-2">
-                <span class="text-sm text-stone-600">公司負擔率</span>
-                <div class="flex items-center gap-1"><input type="number" id="pt_oncost" value="6.2" min="0" max="100" step="0.1" onchange="calc()" /> <span class="text-sm text-stone-400">%</span></div>
-              </div>
-              <p class="text-xs text-stone-400 pl-2 leading-relaxed">6.2% 只含職災 0.19%＋勞退 6%。若加勞健保約 19.8%（概算：勞保＋就保 12.5% × 70%、職災 0.19%、健保 5.17% × 60% × 1.56、勞退 6%）</p>
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-stone-700">兼職每月成本</span>
-                <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">5,522 元</span>
-              </div>
-              <p class="num text-xs text-stone-400" id="pt_hours_display">26 小時 × 200 元 × (1 + 6.2%)</p>
-              <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 16%</p>
-              <p class="hidden text-xs text-rose-500" id="pt_coverage_warn">⚠ 目前人力無法涵蓋全部營業時間</p>
             </div>
+            <!-- 放在收合區塊外：兩塊都收起時也看得到 -->
+            <p class="hidden text-xs text-rose-500" id="pt_coverage_warn">⚠ 沒有正職，兼職時數無法涵蓋全部營業時間</p>
             <p class="text-xs text-stone-400">註：2027-01-01 起基本工資調為月薪 30,900／時薪 205。</p>
             <div class="rounded-xl px-3 py-3 mt-1" style="background:#F0EBE3; border:1px solid #DDD7CC;">
               <div class="flex items-center justify-between">
                 <span class="text-base font-bold text-stone-800">固定成本合計</span>
-                <span class="num text-base font-bold text-stone-800" id="total_fixed_display">73,322 元</span>
+                <span class="num text-base font-bold text-stone-800" id="total_fixed_display">73,312 元</span>
               </div>
             </div>
           </div>
@@ -304,7 +353,7 @@
         <div class="card bep-glow p-5 text-center relative">
           <button id="reset_profit" onclick="document.getElementById('target_profit').value=0;calc()" class="hidden absolute top-3 right-3 flex items-center gap-1 text-xs text-stone-400 hover:text-orange-500 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115.36-5.36M20 15a9 9 0 01-15.36 5.36"/></svg>Reset</button>
           <span id="bep_badge" class="inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-3">損益平衡點（BEP）月營業額</span>
-          <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">105,010</div>
+          <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">105,032</div>
           <div class="text-stone-400 text-base mb-3">元 / 月</div>
           <div class="flex items-center justify-center gap-2 mb-4">
             <span class="text-sm text-stone-400">目標月利潤</span>
@@ -312,12 +361,12 @@
             <span class="text-sm text-stone-400">元</span>
           </div>
           <div id="bep_formula" class="flex justify-center gap-4 text-sm text-stone-500">
-            <span><span id="bep_fc_label">固定成本</span> <span id="bep_fixed" class="font-semibold text-stone-700">73,322</span> 元</span>
+            <span><span id="bep_fc_label">固定成本</span> <span id="bep_fixed" class="font-semibold text-stone-700">73,312</span> 元</span>
             <span>÷</span>
-            <span>混合毛利率 <span id="bep_gm" class="font-semibold text-stone-700">69.8%</span></span>
+            <span>平均毛利率 <span id="bep_gm" class="font-semibold text-stone-700">69.8%</span></span>
           </div>
           <div class="mt-3 flex justify-center">
-            <span class="text-xs text-stone-100 bg-stone-700 rounded-full px-3 py-1">月食材成本約 <span class="num font-semibold text-white" id="bep_food_cost">0</span> 元</span>
+            <span class="text-xs text-stone-100 bg-stone-700 rounded-full px-3 py-1">月食材成本約 <span class="num font-semibold text-white" id="bep_food_cost">31,720</span> 元</span>
           </div>
           <p id="var_zero_hint" class="hidden mt-2 text-xs text-rose-500">⚠ 變動成本率為 0%：尚未計入金流手續費與包材</p>
           <p id="bep_note" class="hidden mt-2 text-sm text-rose-500"></p>
@@ -353,11 +402,14 @@
         <div class="card result-card p-4">
           <div class="flex items-start justify-between gap-3 mb-3 flex-wrap">
             <p class="section-label flex-shrink-0" style="margin-bottom:0">銷量目標情境</p>
-            <div class="inline-flex bg-stone-200 rounded-full p-1 gap-1">
+            <div class="inline-flex bg-stone-200 rounded-full p-1 gap-1" id="vm_toggle">
               <button onclick="setViewMode('salesMix')" id="vm_mix" class="text-sm font-semibold px-4 py-1.5 rounded-full transition-colors cursor-pointer">📊 銷售組合</button>
               <button onclick="setViewMode('reference')" id="vm_ref" class="text-sm font-semibold px-4 py-1.5 rounded-full transition-colors cursor-pointer">🔍 平均銷售</button>
             </div>
           </div>
+
+          <!-- 簡易模式：銷售組合表與情境對照都隱藏，只留這一行 -->
+          <p id="s_simple_hint" class="hidden mb-4 text-xs text-stone-400">依平均毛利率與平均單價換算份數・進階模式才有品項明細</p>
 
           <!-- View: 銷售組合 -->
           <div id="view_salesMix" class="mb-4 bg-orange-50 border border-orange-100 rounded-xl px-4 py-3">
@@ -406,7 +458,7 @@
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-orange-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">月銷售目標</p>
-              <p class="num text-3xl font-bold text-orange-600" id="s_monthly">592</p>
+              <p class="num text-3xl font-bold text-orange-600" id="s_monthly">590</p>
               <p class="text-sm text-stone-400">份 / 月</p>
             </div>
             <div class="bg-amber-50 rounded-xl p-3 text-center">
@@ -416,7 +468,7 @@
             </div>
             <div class="bg-yellow-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">每小時目標</p>
-              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.59</p>
+              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.58</p>
               <p class="text-sm text-stone-400">份 / 小時</p>
             </div>
           </div>
@@ -576,6 +628,7 @@ let matrix = flavors.map(() => types.map(() => ({ price: 150, gm: 62 })));
 let b2bQty    = makeMatrix(0);
 let customMix = makeMatrix(0);
 
+let productMode = 'simple';     // 'simple'（平均毛利率＋平均單價）| 'advanced'（口味 × 品項）；舊 config 缺省 = simple
 let viewMode = 'salesMix';      // 'salesMix' | 'reference'
 let currentScenario = 'custom'; // when viewMode = salesMix, always 'custom'
 let chart = null;
@@ -645,11 +698,15 @@ async function bootstrap() {
   renderB2BQty();
   renderScenarioButtons();
   renderCustomMix();
-  setViewMode(viewMode);  // apply initial segmented-control styling; calls calc()
   applyCardCollapseStates();
+  applyProductMode();     // 模式切換鈕樣式＋顯示/隱藏；內部呼叫 setViewMode → calc()
 }
 
 function applyDefaults(d) {
+  // 產品設定模式：缺省（舊 config）= 簡易，兩個數字維持 HTML 內建初始值（69.8% / 178 元）
+  productMode = d.productMode === 'advanced' ? 'advanced' : 'simple';
+  setIfNum('simple_gm',    d.simpleGm);
+  setIfNum('simple_price', d.simpleAvgPrice);
   if (d.operations) {
     const o = d.operations;
     // 舊格式（days / hours 每月天數 × 每日時數）無法拆成平日 / 週末，
@@ -660,12 +717,20 @@ function applyDefaults(d) {
     setIfNum('we_hours', o.weekendHours);
   }
   // 人事：新格式在 defaults.staffing。
-  // 舊格式 fallback：正職取 fixedCosts.fulltime、兼職時薪取 operations.ptWage；
+  // 正職：本薪／伙食費／負擔率三欄；只有總額（staffing.fulltimeCost，更舊的 fixedCosts.fulltime）時拆開。
+  // 兼職時薪舊格式取 operations.ptWage；
   // 舊的 ptPct（cover 比例）/ ptCount（每人 1,700）已不使用，兼職時數與負擔率用內建預設值。
   const s = d.staffing || {};
   const oldOps = d.operations || {};
   const oldFc  = d.fixedCosts || {};
-  setIfNum('fulltime',  s.fulltimeCost !== undefined ? s.fulltimeCost : oldFc.fulltime);
+  const hasFtParts = ['fulltimeBase', 'fulltimeMeal', 'fulltimeOnCostPct'].some(k => s[k] !== undefined);
+  const ftTotal = s.fulltimeCost !== undefined ? s.fulltimeCost : oldFc.fulltime;
+  const ft = (!hasFtParts && typeof ftTotal === 'number' && isFinite(ftTotal))
+    ? splitFulltimeCost(ftTotal)
+    : { base: s.fulltimeBase, meal: s.fulltimeMeal, pct: s.fulltimeOnCostPct };
+  setIfNum('ft_base',   ft.base);
+  setIfNum('ft_meal',   ft.meal);
+  setIfNum('ft_oncost', ft.pct);
   setIfNum('pt_hours',  s.ptHours);
   setIfNum('pt_wage',   s.ptWage !== undefined ? s.ptWage : oldOps.ptWage);
   setIfNum('pt_oncost', s.ptOnCostPct);
@@ -693,6 +758,22 @@ function applyDefaults(d) {
     customMix = newMix;
   }
 }
+// 舊 config 只有正職總額 → 伙食費 2,167、負擔率 19.5%，本薪 = 總額 ÷ 1.195 − 2,167（最小 0）。
+// 總額 0（全兼職）時伙食費也是 0，不會憑空多出成本。api/save-config.js 用同一算法
+const FT_MEAL_DEFAULT = 2167;
+const FT_ONCOST_DEFAULT = 19.5;
+function splitFulltimeCost(total) {
+  const beforeOnCost = Math.max(0, total) / (1 + FT_ONCOST_DEFAULT / 100);
+  return {
+    base: Math.max(0, Math.round(beforeOnCost - FT_MEAL_DEFAULT)),
+    meal: Math.min(FT_MEAL_DEFAULT, Math.round(beforeOnCost)),
+    pct:  FT_ONCOST_DEFAULT
+  };
+}
+// 正職每月成本 =（本薪 + 伙食費）×（1 + 負擔率），四捨五入整數
+function fulltimeCostOf(base, meal, pct) {
+  return Math.round((Math.max(0, base) + Math.max(0, meal)) * (1 + Math.max(0, pct) / 100));
+}
 function setIfNum(id, v) {
   if (typeof v === 'number' && isFinite(v)) {
     const el = document.getElementById(id);
@@ -713,8 +794,10 @@ function readCurrentConfig() {
         weekendHours: +document.getElementById('we_hours').value,
       },
       staffing: {
-        fulltimeCost: +document.getElementById('fulltime').value,
-        ptHours:      +document.getElementById('pt_hours').value,
+        fulltimeBase:      +document.getElementById('ft_base').value || 0,
+        fulltimeMeal:      +document.getElementById('ft_meal').value || 0,
+        fulltimeOnCostPct: +document.getElementById('ft_oncost').value || 0,
+        ptHours:     +document.getElementById('pt_hours').value,
         ptWage:       +document.getElementById('pt_wage').value,
         ptOnCostPct:  +document.getElementById('pt_oncost').value,
       },
@@ -729,6 +812,9 @@ function readCurrentConfig() {
         rebate: +document.getElementById('b2b_rebate').value
       },
       b2bRevenue: Math.max(0, +document.getElementById('b2b_revenue').value || 0),
+      productMode,
+      simpleGm:       +document.getElementById('simple_gm').value || 0,
+      simpleAvgPrice: +document.getElementById('simple_price').value || 0,
       salesMix: customMix.map(row => row.map(v => +v || 0))
     }
   };
@@ -1101,10 +1187,18 @@ function calc() {
   const utilities   = +document.getElementById('utilities').value;
   const depEnabled  = document.getElementById('depreciation_enabled').checked;
   const depreciation= depEnabled ? +document.getElementById('depreciation').value : 0;
-  const fulltime    = +document.getElementById('fulltime').value;
+  // 正職：（本薪 + 伙食費）×（1 + 公司負擔率）；本薪、伙食費都 0 = 全兼職
+  const ftBase      = +document.getElementById('ft_base').value || 0;
+  const ftMeal      = +document.getElementById('ft_meal').value || 0;
+  const ftOnCostPct = +document.getElementById('ft_oncost').value || 0;
+  const fulltime    = fulltimeCostOf(ftBase, ftMeal, ftOnCostPct);
   const otherFixed  = +document.getElementById('other_fixed').value || 0;
   const varCostRate = +document.getElementById('var_cost_pct').value / 100;
   const targetProfit= +document.getElementById('target_profit').value;
+  // 簡易模式：只用平均毛利率＋平均單價；進階模式的資料照算但不採用（切回來不丟）
+  const simple      = productMode === 'simple';
+  const simpleGM    = (+document.getElementById('simple_gm').value || 0) / 100;
+  const simplePrice = +document.getElementById('simple_price').value || 0;
 
   const ptCost = ptHours * ptWage * (1 + ptOnCost);
 
@@ -1129,9 +1223,12 @@ function calc() {
 
   // 酒場：有填總營業額（> 0）→ 總營業額 × 銷售組合平均毛利率（已扣變動成本）；
   // 沒填 → 逐品項月售量 × 售價 ×（毛利率 − 變動成本率）。兩種都再扣「返還毛利的 X%」
+  // 簡易模式一律用總營業額 × 簡易平均毛利率；總營業額 0 → 貢獻 0（月售量資料保留不計）
   const b2bRevInput   = Math.max(0, +document.getElementById('b2b_revenue').value || 0);
-  const useB2BRevenue = b2bEnabled && b2bRevInput > 0;
-  const mixEffGM      = mixAllZero ? 0 : Math.max(0, customGM - varCostRate);
+  const useB2BRevenue = b2bEnabled && (simple || b2bRevInput > 0);
+  const b2bNeedRev    = b2bEnabled && simple && !(b2bRevInput > 0);
+  const mixEffGM      = simple ? Math.max(0, simpleGM - varCostRate)
+                      : mixAllZero ? 0 : Math.max(0, customGM - varCostRate);
   const b2bRevGP      = useB2BRevenue ? b2bRevInput * mixEffGM : 0;
   const b2bQtyEff = cells.map(c => (b2bEnabled && !useB2BRevenue && c.active) ? (b2bQty[c.f][c.t] || 0) : 0);
   const b2bGPPer  = cells.map((c, i) => b2bQtyEff[i] * c.price * Math.max(0, c.gm - varCostRate));
@@ -1143,9 +1240,17 @@ function calc() {
   document.getElementById('b2b_qty_title').textContent = useB2BRevenue
     ? '各品項月售量（已改用總營業額，品項份數不計）'
     : '各品項月售量（共 ' + fmt(b2bQtyTotal) + ' 份）';
-  document.getElementById('b2b_method').textContent = useB2BRevenue
-    ? '依總營業額 × 平均毛利率估算（銷售組合毛利率扣變動成本 = ' + (mixEffGM * 100).toFixed(1) + '%）'
-    : '依各品項月售量計算（總營業額填 0）';
+  const b2bMethodEl = document.getElementById('b2b_method');
+  b2bMethodEl.textContent = b2bNeedRev
+    ? '請填酒場銷售總營業額（簡易模式不用各品項月售量）'
+    : simple
+      ? '依總營業額 × 平均毛利率估算（簡易平均毛利率扣變動成本 = ' + (mixEffGM * 100).toFixed(1) + '%）'
+    : useB2BRevenue
+      ? '依總營業額 × 平均毛利率估算（銷售組合毛利率扣變動成本 = ' + (mixEffGM * 100).toFixed(1) + '%）'
+      : '依各品項月售量計算（總營業額填 0）';
+  b2bMethodEl.classList.toggle('text-rose-500', b2bNeedRev);
+  b2bMethodEl.classList.toggle('text-purple-600', !b2bNeedRev);
+  document.getElementById('b2b_qty_wrap').classList.toggle('hidden', simple);
 
   // Helper: weighted scenario from a subset of cells (equal-unit weighting)
   function buildScenarioFromCells(label, key, list) {
@@ -1176,7 +1281,9 @@ function calc() {
   // 自訂 — 銷售組合（比例已在上面算好）
   scenarios.push({ label: '自訂', price: customPrice, key: 'custom', gm: customGM });
 
-  scenarios.forEach(s => {
+  // 簡易模式只有這一個情境：BEP = 固定成本 ÷（平均毛利率 − 變動成本率）
+  const simpleScn = { label: '平均', key: 'simple', price: simplePrice, gm: simpleGM };
+  [...scenarios, simpleScn].forEach(s => {
     const effectiveGM = s.gm - varCostRate;
     s.effectiveGM = effectiveGM;
     s.bep = effectiveGM > 0 ? (directFC + targetProfit) / effectiveGM : Infinity;
@@ -1187,7 +1294,8 @@ function calc() {
   renderMixBreakdownTable(customScn, mixNorm);
 
   // Active scenario（對照情境的品項 / 口味被取消勾選時退回平均混合）
-  let active = scenarios.find(s => s.key === currentScenario);
+  // 簡易模式不動 currentScenario，切回進階時維持原本的檢視
+  let active = simple ? simpleScn : scenarios.find(s => s.key === currentScenario);
   if (!active) {
     currentScenario = 'avg';
     active = scenarios.find(s => s.key === 'avg');
@@ -1199,6 +1307,8 @@ function calc() {
   // 分母 ≤ 0 時不印 ∞ / NaN，改成一句白話
   const bepOk = isFinite(bep);
   const bepReason = bepOk ? ''
+    : simple
+      ? '毛利率低於或等於變動成本率，賣越多也無法打平'
     : noActive
       ? '沒有勾選任何在賣的口味或品項，請到「產品設定」勾選'
     : (currentScenario === 'custom' && mixAllZero)
@@ -1207,7 +1317,8 @@ function calc() {
   const bepZeroReason = (bepOk && bep <= 0)
     ? (fixedTotal <= 0 ? '固定成本為 0，不需要營業額就能打平' : '酒場貢獻已抵掉全部固定成本，直營不需要營業額就能打平')
     : '';
-  const hoursReason = days <= 0 ? '營業天數為 0，無法換算每日／每小時'
+  const hoursReason = (simple && bepOk && !(simplePrice > 0)) ? '平均單價須大於 0，才能換算份數'
+    : days <= 0 ? '營業天數為 0，無法換算每日／每小時'
     : totalHours <= 0 ? '營業時數為 0，無法換算每小時' : '';
   // 月 / 日 / 時份數：任一分母 ≤ 0 回傳 null，畫面顯示「—」
   const unitsOf = s => (isFinite(s.bep) && s.price > 0) ? s.bep / s.price : null;
@@ -1224,6 +1335,11 @@ function calc() {
   document.getElementById('total_hours_display').textContent = fmtDec(totalHours, 1) + ' 小時';
   document.getElementById('card_ops_summary').textContent =
     '每月營業 ' + +days.toFixed(1) + ' 天、共 ' + +totalHours.toFixed(1) + ' 小時';
+  document.getElementById('ft_cost_display').textContent = fmt(fulltime) + ' 元';
+  document.getElementById('ft_cost_formula').textContent =
+    '(' + fmt(ftBase) + ' + ' + fmt(ftMeal) + ') × (1 + ' + +ftOnCostPct.toFixed(1) + '%)';
+  document.getElementById('card_ft_summary').textContent = '正職每月成本 約 ' + fmt(fulltime) + ' 元';
+  document.getElementById('card_pt_summary').textContent = '兼職每月成本 約 ' + fmt(ptCost) + ' 元';
   document.getElementById('pt_cost_display').textContent = fmt(ptCost) + ' 元';
   document.getElementById('pt_hours_display').textContent =
     ptHours + ' 小時 × ' + ptWage + ' 元 × (1 + ' + +(ptOnCost * 100).toFixed(1) + '%)';
@@ -1279,8 +1395,10 @@ function calc() {
         </div>
       ` : '';
     }).filter(Boolean).join('');
-    const itemRows = useB2BRevenue
-      ? (mixAllZero
+    const itemRows = b2bNeedRev
+      ? '<div class="text-rose-500">請填酒場銷售總營業額，目前酒場貢獻以 0 計</div>'
+      : useB2BRevenue
+      ? ((!simple && mixAllZero)
           ? '<div class="text-rose-500">銷售組合沒有在賣的品項或比例為 0，平均毛利率以 0 計</div>'
           : `<div class="flex justify-between text-stone-400">
                <span>${fmt(b2bRevInput)} 元 × 平均毛利率 ${(mixEffGM * 100).toFixed(1)}%・愛嬌毛利</span><span class="num">+${fmt(b2bRevGP)} 元</span>
@@ -1352,7 +1470,7 @@ function calc() {
     : numeratorLabel + ' <span class="font-semibold text-stone-700">' + fmt(numeratorValue) + '</span>';
   const denominatorStr = varCostRate > 0
     ? '(毛利率 ' + (gm * 100).toFixed(1) + '% − 變動 ' + Math.round(varCostRate * 100) + '%) = <span class="font-semibold text-stone-700">' + ((gm - varCostRate) * 100).toFixed(1) + '%</span>'
-    : '混合毛利率 <span class="font-semibold text-stone-700">' + (gm * 100).toFixed(1) + '%</span>';
+    : (simple ? '平均' : '混合') + '毛利率 <span class="font-semibold text-stone-700">' + (gm * 100).toFixed(1) + '%</span>';
   document.getElementById('bep_formula').innerHTML =
     '<span class="num">' + numeratorStr + ' 元</span><span>÷</span><span class="num">' + denominatorStr + '</span>';
 
@@ -1558,9 +1676,10 @@ function setViewMode(mode) {
   } else if (mode === 'reference' && currentScenario === 'custom') {
     currentScenario = 'avg';
   }
-  // Toggle visibility
-  document.getElementById('view_salesMix').classList.toggle('hidden', mode !== 'salesMix');
-  document.getElementById('view_reference').classList.toggle('hidden', mode !== 'reference');
+  // Toggle visibility（簡易模式兩個檢視都藏起來）
+  const simple = productMode === 'simple';
+  document.getElementById('view_salesMix').classList.toggle('hidden', simple || mode !== 'salesMix');
+  document.getElementById('view_reference').classList.toggle('hidden', simple || mode !== 'reference');
   // Update segmented-control active styling
   const activeCls   = ['bg-stone-800', 'text-white', 'shadow-md'];
   const inactiveCls = ['text-stone-600', 'hover:bg-white/60'];
@@ -1576,7 +1695,30 @@ function setViewMode(mode) {
   calc();
 }
 
+// 產品設定模式切換：只改顯示與計算採用的數字，兩邊資料都留著（不自動存檔）
+function setProductMode(mode) {
+  productMode = mode === 'advanced' ? 'advanced' : 'simple';
+  applyProductMode();
+}
+function applyProductMode() {
+  const simple = productMode === 'simple';
+  const activeCls   = ['bg-stone-800', 'text-white', 'shadow-md'];
+  const inactiveCls = ['text-stone-600', 'hover:bg-white/60'];
+  [['pm_simple', simple], ['pm_advanced', !simple]].forEach(([id, on]) => {
+    const btn = document.getElementById(id);
+    activeCls.forEach(c => btn.classList.toggle(c, on));
+    inactiveCls.forEach(c => btn.classList.toggle(c, !on));
+  });
+  document.getElementById('simple_body').classList.toggle('hidden', !simple);
+  document.getElementById('adv_wrap').classList.toggle('hidden', simple);
+  document.getElementById('card_products_chev').style.visibility = simple ? 'hidden' : '';
+  document.getElementById('vm_toggle').classList.toggle('hidden', simple);
+  document.getElementById('s_simple_hint').classList.toggle('hidden', !simple);
+  setViewMode(viewMode);  // 依模式顯示/隱藏銷售組合與情境對照；內部呼叫 calc()
+}
+
 function toggleCard(name) {
+  if (name === 'products' && productMode === 'simple') return;  // 簡易模式沒有可收合的內容
   const body = document.getElementById(`card_${name}_body`);
   const chev = document.getElementById(`card_${name}_chev`);
   if (!body || !chev) return;
@@ -1590,8 +1732,8 @@ function toggleCard(name) {
 }
 
 function applyCardCollapseStates() {
-  // 產品設定、酒場各品項月售量、營運設定預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
-  ['products', 'b2bqty', 'ops'].forEach(name => {
+  // 產品設定、酒場各品項月售量、營運設定、正職薪資、兼職預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
+  ['products', 'b2bqty', 'ops', 'ft', 'pt'].forEach(name => {
     const collapsed = sessionStorage.getItem(`aikyo_card_${name}`) !== 'expanded';
     const body = document.getElementById(`card_${name}_body`);
     const chev = document.getElementById(`card_${name}_chev`);
@@ -1600,11 +1742,15 @@ function applyCardCollapseStates() {
     syncCardHeader(name, collapsed);
   });
 }
-// 營運設定：收起時標題列只顯示「每月營業 X 天、共 Y 小時」，展開才顯示存檔按鈕
+// 營運設定：收起時標題下方顯示「每月營業 X 天、共 Y 小時」；存檔按鈕收起、展開都在標題列
+// 正職薪資／兼職：收起時標題列只顯示「…每月成本 約 X 元」，展開時顯示區塊名稱（數字在 calc() 更新）
 function syncCardHeader(name, collapsed) {
-  if (name !== 'ops') return;
-  document.getElementById('card_ops_summary').classList.toggle('hidden', !collapsed);
-  document.getElementById('save_ops_btn').classList.toggle('hidden', collapsed);
+  if (name === 'ops') {
+    document.getElementById('card_ops_summary').classList.toggle('hidden', !collapsed);
+  } else if (name === 'ft' || name === 'pt') {
+    document.getElementById(`card_${name}_summary`).classList.toggle('hidden', !collapsed);
+    document.getElementById(`card_${name}_title`).classList.toggle('hidden', collapsed);
+  }
 }
 
 function openMixModal() {

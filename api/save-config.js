@@ -55,7 +55,14 @@ function validateConfig(cfg) {
   }
   const s = d.staffing;
   if (!s) return '頁面版本過舊，請重新整理後再存檔';
-  if (!isPosNum(s.fulltimeCost, 1e7)) return 'Invalid fulltimeCost';
+  // 正職：本薪、伙食費、公司負擔率三欄都可缺省。
+  // 舊頁面（尚未重新整理）只送 fulltimeCost 總額 → 接受，cleanConfig 會拆成三欄
+  if (s.fulltimeBase !== undefined && !isPosNum(s.fulltimeBase, 1e7)) return '正職本薪不可為負數';
+  if (s.fulltimeMeal !== undefined && !isPosNum(s.fulltimeMeal, 1e6)) return '正職伙食費不可為負數';
+  if (s.fulltimeOnCostPct !== undefined && !isPosNum(s.fulltimeOnCostPct, 60)) {
+    return '正職公司負擔率須介於 0–60%';
+  }
+  if (s.fulltimeCost !== undefined && !isPosNum(s.fulltimeCost, 1e7)) return 'Invalid fulltimeCost';
   if (!isPosNum(s.ptHours, 744))      return 'Invalid ptHours';
   if (!isPosNum(s.ptWage, 2000))      return 'Invalid ptWage';
   if (!isPosNum(s.ptOnCostPct, 100))  return 'Invalid ptOnCostPct';
@@ -73,6 +80,14 @@ function validateConfig(cfg) {
   }
   // 酒場銷售總營業額（月）可缺省，缺省視為 0（= 用逐品項月售量算）
   if (d.b2bRevenue !== undefined && !isPosNum(d.b2bRevenue, 1e8)) return 'Invalid b2bRevenue';
+  // 產品設定模式：簡易（平均毛利率＋平均單價）／進階（口味 × 品項）。三欄都可缺省（舊 config）
+  if (d.productMode !== undefined && d.productMode !== 'simple' && d.productMode !== 'advanced') {
+    return '產品設定模式只能是 simple 或 advanced';
+  }
+  if (d.simpleGm !== undefined && !isPosNum(d.simpleGm, 100)) return '平均毛利率須介於 0–100%';
+  if (d.simpleAvgPrice !== undefined && !(isPosNum(d.simpleAvgPrice, 10000) && round1(d.simpleAvgPrice) > 0)) {
+    return '平均單價必須大於 0（上限 10,000 元）';
+  }
   if (d.salesMix !== undefined) {
     if (!Array.isArray(d.salesMix)) return 'salesMix must be an array';
     for (const row of d.salesMix) {
@@ -83,6 +98,28 @@ function validateConfig(cfg) {
     }
   }
   return null;
+}
+
+// 舊格式只有正職總額 → 拆成本薪＋伙食費＋負擔率（伙食費 2,167、負擔率 19.5%；與 index.html 同一算法）
+const FT_MEAL_DEFAULT = 2167;
+const FT_ONCOST_DEFAULT = 19.5;
+function splitFulltimeCost(total) {
+  const beforeOnCost = Math.max(0, Number(total) || 0) / (1 + FT_ONCOST_DEFAULT / 100);
+  return {
+    fulltimeBase:      Math.max(0, Math.round(beforeOnCost - FT_MEAL_DEFAULT)),
+    fulltimeMeal:      Math.min(FT_MEAL_DEFAULT, Math.round(beforeOnCost)),  // 總額 0（全兼職）→ 伙食費也 0
+    fulltimeOnCostPct: FT_ONCOST_DEFAULT
+  };
+}
+function cleanFulltime(s) {
+  const hasNew = s.fulltimeBase !== undefined || s.fulltimeMeal !== undefined || s.fulltimeOnCostPct !== undefined;
+  if (!hasNew && s.fulltimeCost !== undefined) return splitFulltimeCost(s.fulltimeCost);
+  // 新格式：有送才寫，缺省不寫（頁面讀到缺省用內建預設值）
+  return {
+    ...(s.fulltimeBase !== undefined ? { fulltimeBase: Math.round(Number(s.fulltimeBase)) } : {}),
+    ...(s.fulltimeMeal !== undefined ? { fulltimeMeal: Math.round(Number(s.fulltimeMeal)) } : {}),
+    ...(s.fulltimeOnCostPct !== undefined ? { fulltimeOnCostPct: round1(s.fulltimeOnCostPct) } : {})
+  };
 }
 
 function cleanConfig(cfg) {
@@ -101,7 +138,7 @@ function cleanConfig(cfg) {
         weekendHours: round1(cfg.defaults.operations.weekendHours)
       },
       staffing: {
-        fulltimeCost: Math.round(Number(cfg.defaults.staffing.fulltimeCost)),
+        ...cleanFulltime(cfg.defaults.staffing),
         ptHours:      round1(cfg.defaults.staffing.ptHours),
         ptWage:       Math.round(Number(cfg.defaults.staffing.ptWage)),
         ptOnCostPct:  round1(cfg.defaults.staffing.ptOnCostPct)
@@ -117,6 +154,10 @@ function cleanConfig(cfg) {
         rebate: Math.round(Number(cfg.defaults.b2b.rebate))
       } : { rebate: 10 },   // 沒送 b2b 時用預設返利 10%（與 index.html／config.json 一致）
       b2bRevenue: Math.round(Number(cfg.defaults.b2bRevenue) || 0),
+      // 缺省就不寫，頁面讀到缺省時用簡易模式＋內建初始值
+      ...(cfg.defaults.productMode !== undefined ? { productMode: cfg.defaults.productMode } : {}),
+      ...(cfg.defaults.simpleGm !== undefined ? { simpleGm: round1(cfg.defaults.simpleGm) } : {}),
+      ...(cfg.defaults.simpleAvgPrice !== undefined ? { simpleAvgPrice: round1(cfg.defaults.simpleAvgPrice) } : {}),
       ...(cfg.defaults.salesMix ? {
         // 對齊 flavors × types：多的截掉、缺的補 0（避免舊形狀殘留造成錯位）
         salesMix: cfg.flavors.map((_, fi) => cfg.types.map((_, ti) => {
