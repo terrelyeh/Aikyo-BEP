@@ -250,6 +250,8 @@
                 <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">8,496 元</span>
               </div>
               <p class="num text-xs text-stone-400" id="pt_hours_display">40 小時 × 200 元 × (1 + 6.2%)</p>
+              <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 26%</p>
+              <p class="hidden text-xs text-rose-500" id="pt_coverage_warn">⚠ 目前人力無法涵蓋全部營業時間</p>
             </div>
             <p class="text-xs text-stone-400">註：2027-01-01 起基本工資調為月薪 30,900／時薪 205。</p>
             <div class="rounded-xl px-3 py-3 mt-1" style="background:#F0EBE3; border:1px solid #DDD7CC;">
@@ -1100,6 +1102,13 @@ function calc() {
   document.getElementById('pt_cost_display').textContent = fmt(ptCost) + ' 元';
   document.getElementById('pt_hours_display').textContent =
     ptHours + ' 小時 × ' + ptWage + ' 元 × (1 + ' + +(ptOnCost * 100).toFixed(1) + '%)';
+  // 兼職涵蓋率：只看兼職時數夠不夠排滿營業時間（不扣休息、不算交班重疊）
+  const ptCoverage = totalHours > 0 ? ptHours / totalHours : null;
+  document.getElementById('pt_coverage').textContent = ptCoverage === null
+    ? '營業時數為 0，無法計算兼職涵蓋率'
+    : '兼職時數 ÷ 每月營業時數 = 涵蓋 ' + Math.round(ptCoverage * 100) + '%';
+  document.getElementById('pt_coverage_warn').classList.toggle('hidden',
+    !(fulltime <= 0 && ptCoverage !== null && ptCoverage < 1));
 
   // B2B toggle visual + impact
   const b2bTrack      = document.getElementById('b2b_track');
