@@ -232,18 +232,18 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">水電 / 清潔</span>
-              <div class="flex items-center gap-1"><input type="number" id="utilities" value="3000" min="0" max="30000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+              <div class="flex items-center gap-1"><input type="number" id="utilities" value="4400" min="0" max="30000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
             </div>
             <div class="flex items-center justify-between">
               <label class="flex items-center gap-2 cursor-pointer select-none">
                 <div class="relative w-9 h-5">
-                  <input type="checkbox" id="depreciation_enabled" class="sr-only" onchange="calc()" checked>
-                  <div class="absolute inset-0 rounded-full transition-colors duration-200" id="dep_track" style="background:#E8744F"></div>
-                  <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200" id="dep_thumb" style="transform:translateX(16px)"></div>
+                  <input type="checkbox" id="depreciation_enabled" class="sr-only" onchange="calc()">
+                  <div class="absolute inset-0 rounded-full transition-colors duration-200" id="dep_track" style="background:#d1d5db"></div>
+                  <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200" id="dep_thumb"></div>
                 </div>
                 <span class="text-base text-stone-600">固定資產折舊</span>
               </label>
-              <div class="flex items-center gap-1"><input type="number" id="depreciation" value="11590" min="0" max="50000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+              <div class="flex items-center gap-1"><input type="number" id="depreciation" value="11590" min="0" max="50000" step="100" onchange="calc()" disabled style="opacity:0.4" /> <span class="text-sm text-stone-400">元</span></div>
             </div>
             <div>
               <div class="flex items-center justify-between">
