@@ -62,6 +62,8 @@ function validateConfig(cfg) {
   if (!isPosNum(f.utilities, 1e6))    return 'Invalid utilities';
   if (!isPosNum(f.depreciation, 1e6)) return 'Invalid depreciation';
   if (typeof f.depreciationEnabled !== 'boolean') return 'Invalid depreciationEnabled';
+  // 其他固定成本（保險、記帳、網路、POS 月費…）可缺省，缺省視為 0
+  if (f.other !== undefined && !isPosNum(f.other, 1e6)) return 'Invalid other fixed cost';
   if (d.b2b !== undefined) {
     if (typeof d.b2b !== 'object' || d.b2b === null) return 'Invalid b2b';
     if (!isPosNum(d.b2b.rebate, 100)) return 'Invalid b2b.rebate';
@@ -103,7 +105,8 @@ function cleanConfig(cfg) {
         rent:                Math.round(Number(cfg.defaults.fixedCosts.rent)),
         utilities:           Math.round(Number(cfg.defaults.fixedCosts.utilities)),
         depreciation:        Math.round(Number(cfg.defaults.fixedCosts.depreciation)),
-        depreciationEnabled: !!cfg.defaults.fixedCosts.depreciationEnabled
+        depreciationEnabled: !!cfg.defaults.fixedCosts.depreciationEnabled,
+        other:               Math.round(Number(cfg.defaults.fixedCosts.other) || 0)
       },
       b2b: cfg.defaults.b2b ? {
         rebate: Math.round(Number(cfg.defaults.b2b.rebate))

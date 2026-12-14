@@ -216,6 +216,13 @@
               </label>
               <div class="flex items-center gap-1"><input type="number" id="depreciation" value="11590" min="0" max="50000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
             </div>
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-base text-stone-600">其他固定成本</span>
+                <div class="flex items-center gap-1"><input type="number" id="other_fixed" value="0" min="0" max="1000000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+              </div>
+              <p class="text-xs text-stone-400 mt-1">保險、記帳、網路、POS 月費…合計填一個數字</p>
+            </div>
             <div class="border-t border-stone-100 pt-3">
               <div class="flex items-center justify-between">
                 <span class="text-base text-stone-600">正職每月成本（含公司負擔）</span>
@@ -624,6 +631,7 @@ function applyDefaults(d) {
     setIfNum('rent',         f.rent);
     setIfNum('utilities',    f.utilities);
     setIfNum('depreciation', f.depreciation);
+    setIfNum('other_fixed',  f.other);   // 舊 config 沒有這欄 → 維持 0
     if (typeof f.depreciationEnabled === 'boolean') {
       document.getElementById('depreciation_enabled').checked = f.depreciationEnabled;
     }
@@ -671,6 +679,7 @@ function readCurrentConfig() {
         utilities:           +document.getElementById('utilities').value,
         depreciation:        +document.getElementById('depreciation').value,
         depreciationEnabled: document.getElementById('depreciation_enabled').checked,
+        other:               +document.getElementById('other_fixed').value || 0,
       },
       b2b: {
         rebate: +document.getElementById('b2b_rebate').value
@@ -987,13 +996,14 @@ function calc() {
   const depEnabled  = document.getElementById('depreciation_enabled').checked;
   const depreciation= depEnabled ? +document.getElementById('depreciation').value : 0;
   const fulltime    = +document.getElementById('fulltime').value;
+  const otherFixed  = +document.getElementById('other_fixed').value || 0;
   const varCostRate = +document.getElementById('var_cost_pct').value / 100;
   const targetProfit= +document.getElementById('target_profit').value;
 
   const ptCost = ptHours * ptWage * (1 + ptOnCost);
 
   // Fixed total
-  const fixedTotal = rent + utilities + depreciation + fulltime + ptCost;
+  const fixedTotal = rent + utilities + depreciation + otherFixed + fulltime + ptCost;
 
   // Flatten matrix into cells for calculation
   const cells = getCells();
@@ -1330,6 +1340,7 @@ function calc() {
     { label: '房租', value: rent, color: '#A3E635' },
     { label: '固定資產折舊', value: depreciation, color: '#FBBF24' },
     { label: '水電 / 清潔', value: utilities, color: '#34D399' },
+    { label: '其他固定成本', value: otherFixed, color: '#94A3B8' },
   ];
   const barsEl = document.getElementById('cost_bars');
   barsEl.innerHTML = '';
