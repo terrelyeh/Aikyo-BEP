@@ -73,6 +73,14 @@ function validateConfig(cfg) {
   }
   // 酒場銷售總營業額（月）可缺省，缺省視為 0（= 用逐品項月售量算）
   if (d.b2bRevenue !== undefined && !isPosNum(d.b2bRevenue, 1e8)) return 'Invalid b2bRevenue';
+  // 產品設定模式：簡易（平均毛利率＋平均單價）／進階（口味 × 品項）。三欄都可缺省（舊 config）
+  if (d.productMode !== undefined && d.productMode !== 'simple' && d.productMode !== 'advanced') {
+    return '產品設定模式只能是 simple 或 advanced';
+  }
+  if (d.simpleGm !== undefined && !isPosNum(d.simpleGm, 100)) return '平均毛利率須介於 0–100%';
+  if (d.simpleAvgPrice !== undefined && !(isPosNum(d.simpleAvgPrice, 10000) && round1(d.simpleAvgPrice) > 0)) {
+    return '平均單價必須大於 0（上限 10,000 元）';
+  }
   if (d.salesMix !== undefined) {
     if (!Array.isArray(d.salesMix)) return 'salesMix must be an array';
     for (const row of d.salesMix) {
@@ -117,6 +125,10 @@ function cleanConfig(cfg) {
         rebate: Math.round(Number(cfg.defaults.b2b.rebate))
       } : { rebate: 10 },   // 沒送 b2b 時用預設返利 10%（與 index.html／config.json 一致）
       b2bRevenue: Math.round(Number(cfg.defaults.b2bRevenue) || 0),
+      // 缺省就不寫，頁面讀到缺省時用簡易模式＋內建初始值
+      ...(cfg.defaults.productMode !== undefined ? { productMode: cfg.defaults.productMode } : {}),
+      ...(cfg.defaults.simpleGm !== undefined ? { simpleGm: round1(cfg.defaults.simpleGm) } : {}),
+      ...(cfg.defaults.simpleAvgPrice !== undefined ? { simpleAvgPrice: round1(cfg.defaults.simpleAvgPrice) } : {}),
       ...(cfg.defaults.salesMix ? {
         // 對齊 flavors × types：多的截掉、缺的補 0（避免舊形狀殘留造成錯位）
         salesMix: cfg.flavors.map((_, fi) => cfg.types.map((_, ti) => {
