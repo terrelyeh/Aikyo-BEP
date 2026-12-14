@@ -64,17 +64,19 @@
       "weekdayDays": 4,
       "weekdayHours": 5.5,
       "weekendDays": 2,
-      "weekendHours": 6.5,
-      "ptPct": 30,
+      "weekendHours": 6.5
+    },
+    "staffing": {
+      "fulltimeCost": 50400,
+      "ptHours": 40,
       "ptWage": 200,
-      "ptCount": 1
+      "ptOnCostPct": 6.2
     },
     "fixedCosts": {
       "rent": 13000,
       "utilities": 4400,
       "depreciation": 11590,
-      "depreciationEnabled": false,
-      "fulltime": 35500
+      "depreciationEnabled": false
     },
     "b2b": {
       "rebate": 15

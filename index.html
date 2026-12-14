@@ -163,21 +163,6 @@
               </div>
               <p class="text-xs text-stone-400">每週合計 × 52 週 ÷ 12 個月</p>
             </div>
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-base text-stone-600">PT cover 比例</span>
-                <span class="num text-sm font-semibold text-blue-600" id="pt_pct_display">50%</span>
-              </div>
-              <input type="range" id="pt_pct" min="0" max="100" value="50" step="5" oninput="calc()" class="w-full h-1.5 rounded-full cursor-pointer" style="accent-color:#3B82F6" />
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-base text-stone-600">PT 時薪</span>
-              <div class="flex items-center gap-1"><input type="number" id="pt_wage" value="200" min="160" max="400" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-base text-stone-600">PT 人數</span>
-              <div class="flex items-center gap-1"><input type="number" id="pt_count" value="2" min="0" max="10" onchange="calc()" /> <span class="text-sm text-stone-400">人</span></div>
-            </div>
           </div>
         </div>
 
@@ -232,21 +217,35 @@
               </label>
               <div class="flex items-center gap-1"><input type="number" id="depreciation" value="11590" min="0" max="50000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="text-base text-stone-600">正職薪資（含雇主負擔）</span>
-              <div class="flex items-center gap-1"><input type="number" id="fulltime" value="41155" min="0" max="100000" step="500" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
-            </div>
             <div class="border-t border-stone-100 pt-3">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-stone-700">PT 排班成本</span>
-                <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">29,120 元</span>
+                <span class="text-base text-stone-600">正職每月成本（含公司負擔）</span>
+                <div class="flex items-center gap-1"><input type="number" id="fulltime" value="50400" min="0" max="200000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
               </div>
-              <p class="num text-xs text-stone-400 mt-1" id="pt_hours_display">145.6 小時 × 200 元</p>
+              <p class="text-xs text-stone-400 mt-1 leading-relaxed">本薪 40,000＋伙食費約 2,167（每天 100 × 21.67 天）＋公司負擔（勞保、健保、勞退、職災），2026 年估算</p>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="text-sm text-stone-600">PT 勞保 / 勞退公提</span>
-              <span class="num text-sm text-stone-500" id="pt_insurance_display">1,700 元</span>
+            <div class="border-t border-stone-100 pt-3 space-y-2">
+              <p class="text-base text-stone-600">兼職</p>
+              <div class="flex items-center justify-between pl-2">
+                <span class="text-sm text-stone-600">每月時數</span>
+                <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="40" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+              </div>
+              <div class="flex items-center justify-between pl-2">
+                <span class="text-sm text-stone-600">時薪</span>
+                <div class="flex items-center gap-1"><input type="number" id="pt_wage" value="200" min="0" max="2000" step="5" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+              </div>
+              <div class="flex items-center justify-between pl-2">
+                <span class="text-sm text-stone-600">公司負擔率</span>
+                <div class="flex items-center gap-1"><input type="number" id="pt_oncost" value="6.2" min="0" max="100" step="0.1" onchange="calc()" /> <span class="text-sm text-stone-400">%</span></div>
+              </div>
+              <p class="text-xs text-stone-400 pl-2 leading-relaxed">6.2% 只含職災 0.19%＋勞退 6%。若加勞健保約 19.8%（概算：勞保＋就保 12.5% × 70%、職災 0.19%、健保 5.17% × 60% × 1.56、勞退 6%）</p>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-stone-700">兼職每月成本</span>
+                <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">8,496 元</span>
+              </div>
+              <p class="num text-xs text-stone-400" id="pt_hours_display">40 小時 × 200 元 × (1 + 6.2%)</p>
             </div>
+            <p class="text-xs text-stone-400">註：2027-01-01 起基本工資調為月薪 30,900／時薪 205。</p>
             <div class="rounded-xl px-3 py-3 mt-1" style="background:#F0EBE3; border:1px solid #DDD7CC;">
               <div class="flex items-center justify-between">
                 <span class="text-base font-bold text-stone-800">固定成本合計</span>
@@ -608,16 +607,22 @@ function applyDefaults(d) {
     setIfNum('wd_hours', o.weekdayHours);
     setIfNum('we_days',  o.weekendDays);
     setIfNum('we_hours', o.weekendHours);
-    setIfNum('pt_pct',   o.ptPct);
-    setIfNum('pt_wage',  o.ptWage);
-    setIfNum('pt_count', o.ptCount);
   }
+  // 人事：新格式在 defaults.staffing。
+  // 舊格式 fallback：正職取 fixedCosts.fulltime、兼職時薪取 operations.ptWage；
+  // 舊的 ptPct（cover 比例）/ ptCount（每人 1,700）已不使用，兼職時數與負擔率用內建預設值。
+  const s = d.staffing || {};
+  const oldOps = d.operations || {};
+  const oldFc  = d.fixedCosts || {};
+  setIfNum('fulltime',  s.fulltimeCost !== undefined ? s.fulltimeCost : oldFc.fulltime);
+  setIfNum('pt_hours',  s.ptHours);
+  setIfNum('pt_wage',   s.ptWage !== undefined ? s.ptWage : oldOps.ptWage);
+  setIfNum('pt_oncost', s.ptOnCostPct);
   if (d.fixedCosts) {
     const f = d.fixedCosts;
     setIfNum('rent',         f.rent);
     setIfNum('utilities',    f.utilities);
     setIfNum('depreciation', f.depreciation);
-    setIfNum('fulltime',     f.fulltime);
     if (typeof f.depreciationEnabled === 'boolean') {
       document.getElementById('depreciation_enabled').checked = f.depreciationEnabled;
     }
@@ -653,16 +658,18 @@ function readCurrentConfig() {
         weekdayHours: +document.getElementById('wd_hours').value,
         weekendDays:  +document.getElementById('we_days').value,
         weekendHours: +document.getElementById('we_hours').value,
-        ptPct:  +document.getElementById('pt_pct').value,
-        ptWage:  +document.getElementById('pt_wage').value,
-        ptCount: +document.getElementById('pt_count').value,
+      },
+      staffing: {
+        fulltimeCost: +document.getElementById('fulltime').value,
+        ptHours:      +document.getElementById('pt_hours').value,
+        ptWage:       +document.getElementById('pt_wage').value,
+        ptOnCostPct:  +document.getElementById('pt_oncost').value,
       },
       fixedCosts: {
         rent:                +document.getElementById('rent').value,
         utilities:           +document.getElementById('utilities').value,
         depreciation:        +document.getElementById('depreciation').value,
         depreciationEnabled: document.getElementById('depreciation_enabled').checked,
-        fulltime:            +document.getElementById('fulltime').value,
       },
       b2b: {
         rebate: +document.getElementById('b2b_rebate').value
@@ -965,9 +972,10 @@ function calc() {
   const weHours     = +document.getElementById('we_hours').value;
   const days        = (wdDays + weDays) * WEEKS_PER_MONTH;                  // 每月營業天數
   const totalHours  = (wdDays * wdHours + weDays * weHours) * WEEKS_PER_MONTH; // 每月營業時數
-  const ptPct       = +document.getElementById('pt_pct').value / 100;
+  // 兼職：每月時數 × 時薪 ×（1 + 公司負擔率）
+  const ptHours     = +document.getElementById('pt_hours').value;
   const ptWage      = +document.getElementById('pt_wage').value;
-  const ptCount     = +document.getElementById('pt_count').value;
+  const ptOnCost    = +document.getElementById('pt_oncost').value / 100;
   const b2bEnabled  = document.getElementById('b2b_enabled').checked;
   const B2B_REBATE  = (+document.getElementById('b2b_rebate').value || 0) / 100;
   document.getElementById('b2b_rebate_title').textContent   = Math.round(B2B_REBATE * 100);
@@ -981,13 +989,10 @@ function calc() {
   const varCostRate = +document.getElementById('var_cost_pct').value / 100;
   const targetProfit= +document.getElementById('target_profit').value;
 
-  // PT cost
-  const ptHours      = totalHours * ptPct;
-  const ptCost        = ptHours * ptWage;
-  const ptInsurance   = ptCount * 1700;
+  const ptCost = ptHours * ptWage * (1 + ptOnCost);
 
   // Fixed total
-  const fixedTotal = rent + utilities + depreciation + fulltime + ptCost + ptInsurance;
+  const fixedTotal = rent + utilities + depreciation + fulltime + ptCost;
 
   // Flatten matrix into cells for calculation
   const cells = getCells();
@@ -1052,12 +1057,11 @@ function calc() {
 
   // Update controls display
   document.getElementById('var_cost_display').textContent = Math.round(varCostRate * 100) + '%';
-  document.getElementById('pt_pct_display').textContent = Math.round(ptPct * 100) + '%';
   document.getElementById('month_days_display').textContent = fmtDec(days, 1) + ' 天';
   document.getElementById('total_hours_display').textContent = fmtDec(totalHours, 1) + ' 小時';
   document.getElementById('pt_cost_display').textContent = fmt(ptCost) + ' 元';
-  document.getElementById('pt_hours_display').textContent = fmtDec(ptHours, 1) + ' 小時 × ' + ptWage + ' 元';
-  document.getElementById('pt_insurance_display').textContent = fmt(ptInsurance) + ' 元';
+  document.getElementById('pt_hours_display').textContent =
+    ptHours + ' 小時 × ' + ptWage + ' 元 × (1 + ' + +(ptOnCost * 100).toFixed(1) + '%)';
 
   // B2B toggle visual + impact
   const b2bTrack      = document.getElementById('b2b_track');
@@ -1317,9 +1321,8 @@ function calc() {
 
   // Cost bars
   const costItems = [
-    { label: '正職薪資', value: fulltime, color: '#E8744F' },
-    { label: 'PT 排班', value: ptCost, color: '#FB923C' },
-    { label: 'PT 勞保 / 勞退公提', value: ptInsurance, color: '#F97316' },
+    { label: '正職', value: fulltime, color: '#E8744F' },
+    { label: '兼職', value: ptCost, color: '#FB923C' },
     { label: '房租', value: rent, color: '#A3E635' },
     { label: '固定資產折舊', value: depreciation, color: '#FBBF24' },
     { label: '水電 / 清潔', value: utilities, color: '#34D399' },
