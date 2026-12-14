@@ -6,17 +6,25 @@ function isPosNum(v, max = 1e9) {
   return typeof v === 'number' && isFinite(v) && v >= 0 && v <= max;
 }
 
+// 小時、百分比允許一位小數（例：5.5 小時、6.2%）
+function round1(v) {
+  return Math.round(Number(v) * 10) / 10;
+}
+
 function validateConfig(cfg) {
   if (!cfg || typeof cfg !== 'object') return 'Config must be an object';
   if (!Array.isArray(cfg.flavors)) return 'flavors must be an array';
   if (cfg.flavors.length < 1 || cfg.flavors.length > 5) return 'flavors length must be 1-5';
+  // active（目前在賣）可缺省，缺省視為 true
   for (const fl of cfg.flavors) {
-    if (typeof fl.name !== 'string' || !fl.name.trim()) return 'Invalid flavor name';
+    if (!fl || typeof fl.name !== 'string' || !fl.name.trim()) return 'Invalid flavor name';
+    if (fl.active !== undefined && typeof fl.active !== 'boolean') return 'Invalid flavor active';
   }
   if (!Array.isArray(cfg.types)) return 'types must be an array';
   if (cfg.types.length < 1 || cfg.types.length > 4) return 'types length must be 1-4';
   for (const tp of cfg.types) {
-    if (typeof tp.name !== 'string' || !tp.name.trim()) return 'Invalid type name';
+    if (!tp || typeof tp.name !== 'string' || !tp.name.trim()) return 'Invalid type name';
+    if (tp.active !== undefined && typeof tp.active !== 'boolean') return 'Invalid type active';
   }
   if (!Array.isArray(cfg.matrix) || cfg.matrix.length !== cfg.flavors.length) {
     return 'matrix rows must match flavors length';
@@ -35,22 +43,36 @@ function validateConfig(cfg) {
   if (!d || typeof d !== 'object') return 'defaults missing';
   const o = d.operations;
   if (!o) return 'operations missing';
-  if (!isPosNum(o.days, 31)   || o.days <= 0)  return 'Invalid days';
-  if (!isPosNum(o.hours, 24)  || o.hours <= 0) return 'Invalid hours';
-  if (!isPosNum(o.ptPct, 100))                 return 'Invalid ptPct';
-  if (!isPosNum(o.ptWage, 2000))               return 'Invalid ptWage';
-  if (!isPosNum(o.ptCount, 50))                return 'Invalid ptCount';
+  if (o.weekdayDays === undefined && o.days !== undefined) {
+    return '頁面版本過舊，請重新整理後再存檔';
+  }
+  if (!isPosNum(o.weekdayDays, 5))   return 'Invalid weekdayDays';
+  if (!isPosNum(o.weekdayHours, 24)) return 'Invalid weekdayHours';
+  if (!isPosNum(o.weekendDays, 2))   return 'Invalid weekendDays';
+  if (!isPosNum(o.weekendHours, 24)) return 'Invalid weekendHours';
+  if (o.weekdayDays * o.weekdayHours + o.weekendDays * o.weekendHours <= 0) {
+    return '每週營業時數必須大於 0';
+  }
+  const s = d.staffing;
+  if (!s) return '頁面版本過舊，請重新整理後再存檔';
+  if (!isPosNum(s.fulltimeCost, 1e7)) return 'Invalid fulltimeCost';
+  if (!isPosNum(s.ptHours, 744))      return 'Invalid ptHours';
+  if (!isPosNum(s.ptWage, 2000))      return 'Invalid ptWage';
+  if (!isPosNum(s.ptOnCostPct, 100))  return 'Invalid ptOnCostPct';
   const f = d.fixedCosts;
   if (!f) return 'fixedCosts missing';
   if (!isPosNum(f.rent, 1e6))         return 'Invalid rent';
   if (!isPosNum(f.utilities, 1e6))    return 'Invalid utilities';
   if (!isPosNum(f.depreciation, 1e6)) return 'Invalid depreciation';
-  if (!isPosNum(f.fulltime, 1e7))     return 'Invalid fulltime';
   if (typeof f.depreciationEnabled !== 'boolean') return 'Invalid depreciationEnabled';
+  // 其他固定成本（保險、記帳、網路、POS 月費…）可缺省，缺省視為 0
+  if (f.other !== undefined && !isPosNum(f.other, 1e6)) return 'Invalid other fixed cost';
   if (d.b2b !== undefined) {
     if (typeof d.b2b !== 'object' || d.b2b === null) return 'Invalid b2b';
     if (!isPosNum(d.b2b.rebate, 100)) return 'Invalid b2b.rebate';
   }
+  // 酒場銷售總營業額（月）可缺省，缺省視為 0（= 用逐品項月售量算）
+  if (d.b2bRevenue !== undefined && !isPosNum(d.b2bRevenue, 1e8)) return 'Invalid b2bRevenue';
   if (d.salesMix !== undefined) {
     if (!Array.isArray(d.salesMix)) return 'salesMix must be an array';
     for (const row of d.salesMix) {
@@ -65,34 +87,42 @@ function validateConfig(cfg) {
 
 function cleanConfig(cfg) {
   return {
-    flavors: cfg.flavors.map(fl => ({ name: String(fl.name).trim() })),
-    types:   cfg.types.map(tp => ({ name: String(tp.name).trim() })),
+    flavors: cfg.flavors.map(fl => ({ name: String(fl.name).trim(), active: fl.active !== false })),
+    types:   cfg.types.map(tp => ({ name: String(tp.name).trim(), active: tp.active !== false })),
     matrix:  cfg.matrix.map(row => row.map(cell => ({
       price: Math.round(Number(cell.price)),
-      gm:    Math.round(Number(cell.gm))
+      gm:    round1(cell.gm)   // 由食材成本反推的毛利率會有 1 位小數
     }))),
     defaults: {
       operations: {
-        days:    Math.round(Number(cfg.defaults.operations.days)),
-        hours:   Math.round(Number(cfg.defaults.operations.hours)),
-        ptPct:   Math.round(Number(cfg.defaults.operations.ptPct)),
-        ptWage:  Math.round(Number(cfg.defaults.operations.ptWage)),
-        ptCount: Math.round(Number(cfg.defaults.operations.ptCount))
+        weekdayDays:  Math.round(Number(cfg.defaults.operations.weekdayDays)),
+        weekdayHours: round1(cfg.defaults.operations.weekdayHours),
+        weekendDays:  Math.round(Number(cfg.defaults.operations.weekendDays)),
+        weekendHours: round1(cfg.defaults.operations.weekendHours)
+      },
+      staffing: {
+        fulltimeCost: Math.round(Number(cfg.defaults.staffing.fulltimeCost)),
+        ptHours:      round1(cfg.defaults.staffing.ptHours),
+        ptWage:       Math.round(Number(cfg.defaults.staffing.ptWage)),
+        ptOnCostPct:  round1(cfg.defaults.staffing.ptOnCostPct)
       },
       fixedCosts: {
         rent:                Math.round(Number(cfg.defaults.fixedCosts.rent)),
         utilities:           Math.round(Number(cfg.defaults.fixedCosts.utilities)),
         depreciation:        Math.round(Number(cfg.defaults.fixedCosts.depreciation)),
         depreciationEnabled: !!cfg.defaults.fixedCosts.depreciationEnabled,
-        fulltime:            Math.round(Number(cfg.defaults.fixedCosts.fulltime))
+        other:               Math.round(Number(cfg.defaults.fixedCosts.other) || 0)
       },
       b2b: cfg.defaults.b2b ? {
         rebate: Math.round(Number(cfg.defaults.b2b.rebate))
       } : { rebate: 15 },
+      b2bRevenue: Math.round(Number(cfg.defaults.b2bRevenue) || 0),
       ...(cfg.defaults.salesMix ? {
-        salesMix: cfg.defaults.salesMix.map(row =>
-          row.map(v => Math.round(Number(v) || 0))
-        )
+        // 對齊 flavors × types：多的截掉、缺的補 0（避免舊形狀殘留造成錯位）
+        salesMix: cfg.flavors.map((_, fi) => cfg.types.map((_, ti) => {
+          const row = cfg.defaults.salesMix[fi];
+          return Math.round(Number(row && row[ti]) || 0);
+        }))
       } : {})
     }
   };

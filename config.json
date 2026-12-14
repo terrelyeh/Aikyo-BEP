@@ -1,24 +1,30 @@
 {
   "flavors": [
     {
-      "name": "牛奶"
+      "name": "牛奶",
+      "active": true
     },
     {
-      "name": "花生"
+      "name": "花生",
+      "active": true
     }
   ],
   "types": [
     {
-      "name": "🍦 霜淇淋"
+      "name": "🍦 霜淇淋",
+      "active": true
     },
     {
-      "name": "🍨 聖代"
+      "name": "🍨 聖代",
+      "active": true
     },
     {
-      "name": "紅茶牛奶漂浮"
+      "name": "紅茶牛奶漂浮",
+      "active": true
     },
     {
-      "name": "Shot"
+      "name": "Shot",
+      "active": true
     }
   ],
   "matrix": [
@@ -61,34 +67,39 @@
   ],
   "defaults": {
     "operations": {
-      "days": 24,
-      "hours": 9,
-      "ptPct": 30,
+      "weekdayDays": 4,
+      "weekdayHours": 5.5,
+      "weekendDays": 2,
+      "weekendHours": 6.5
+    },
+    "staffing": {
+      "fulltimeCost": 50400,
+      "ptHours": 24,
       "ptWage": 200,
-      "ptCount": 1
+      "ptOnCostPct": 6.2
     },
     "fixedCosts": {
       "rent": 13000,
       "utilities": 4400,
       "depreciation": 11590,
-      "depreciationEnabled": false,
-      "fulltime": 35500
+      "depreciationEnabled": false
     },
     "b2b": {
       "rebate": 15
     },
+    "b2bRevenue": 0,
     "salesMix": [
       [
         40,
-        20
+        20,
+        0,
+        0
       ],
       [
         10,
-        10
-      ],
-      [
         10,
-        10
+        0,
+        0
       ]
     ]
   }
