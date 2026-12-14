@@ -68,13 +68,13 @@
   "defaults": {
     "operations": {
       "weekdayDays": 4,
-      "weekdayHours": 5.5,
+      "weekdayHours": 6,
       "weekendDays": 2,
-      "weekendHours": 6.5
+      "weekendHours": 7
     },
     "staffing": {
       "fulltimeCost": 50400,
-      "ptHours": 24,
+      "ptHours": 26,
       "ptWage": 200,
       "ptOnCostPct": 6.2
     },
@@ -85,7 +85,7 @@
       "depreciationEnabled": false
     },
     "b2b": {
-      "rebate": 15
+      "rebate": 10
     },
     "b2bRevenue": 0,
     "salesMix": [

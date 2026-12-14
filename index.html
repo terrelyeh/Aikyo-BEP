@@ -62,7 +62,7 @@
     <div class="mb-8 relative">
       <a href="https://aikyo-pos.vercel.app/" target="_blank" rel="noopener" class="absolute top-0 right-0 tag bg-stone-100 text-stone-500 hover:bg-stone-200 hover:text-stone-700 transition-colors duration-150">愛嬌青春 POS ↗</a>
       <div class="flex flex-wrap items-center gap-2 mb-3">
-        <span class="tag bg-stone-100 text-stone-600" id="tag_staff">正職＋兼職 24 小時／月</span>
+        <span class="tag bg-stone-100 text-stone-600" id="tag_staff">正職＋兼職 26 小時／月</span>
       </div>
       <h1 class="text-3xl lg:text-4xl font-bold mb-2">愛嬌損益平衡分析</h1>
       <p class="text-stone-500 text-base">調整參數，所有數字即時更新。適合與團隊溝通討論。</p>
@@ -124,11 +124,11 @@
           <div id="b2b_settings" class="space-y-3 hidden">
             <div class="rounded-lg bg-purple-50 border border-purple-100 px-3 py-2.5">
               <div class="flex items-center justify-between mb-1.5">
-                <p class="text-xs font-semibold text-purple-700">🍻 酒場返利：返還毛利的 <span class="num" id="b2b_rebate_title">15</span>%</p>
-                <span class="num text-xs font-semibold text-purple-700" id="b2b_rebate_display">15%</span>
+                <p class="text-xs font-semibold text-purple-700">🍻 酒場返利：返還毛利的 <span class="num" id="b2b_rebate_title">10</span>%</p>
+                <span class="num text-xs font-semibold text-purple-700" id="b2b_rebate_display">10%</span>
               </div>
-              <input type="range" id="b2b_rebate" min="0" max="50" value="15" step="1" oninput="calc()" class="w-full cursor-pointer" style="accent-color:#9333EA" />
-              <p class="text-xs text-stone-500 leading-relaxed mt-2">酒場每賣一份，返還毛利的 <span class="num font-semibold text-purple-700" id="b2b_rebate_desc">15</span>% 給酒場。填入預計月售量或月總營業額，計算酒場貢獻可抵多少固定成本。</p>
+              <input type="range" id="b2b_rebate" min="0" max="50" value="10" step="1" oninput="calc()" class="w-full cursor-pointer" style="accent-color:#9333EA" />
+              <p class="text-xs text-stone-500 leading-relaxed mt-2">酒場每賣一份，返還毛利的 <span class="num font-semibold text-purple-700" id="b2b_rebate_desc">10</span>% 給酒場。填入預計月售量或月總營業額，計算酒場貢獻可抵多少固定成本。</p>
             </div>
             <!-- 各品項月售量：預設收起，標題顯示目前總份數（只計在賣的口味 × 品項） -->
             <div>
@@ -152,23 +152,27 @@
           </div>
         </div>
 
-        <!-- 營運設定 -->
+        <!-- 營運設定（預設收起；收起時標題列只顯示每月營業天數與時數） -->
         <div class="card p-4">
-          <div class="flex items-center justify-between mb-3">
-            <p class="section-label" style="margin-bottom:0">營運設定</p>
-            <button onclick="saveDefaults('operations')" id="save_ops_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的值存為預設值">
+          <div class="flex items-center justify-between">
+            <button onclick="toggleCard('ops')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
+              <svg id="card_ops_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              <p class="section-label group-hover:text-stone-700 transition-colors" style="margin-bottom:0">營運設定</p>
+            </button>
+            <span id="card_ops_summary" class="num text-xs font-semibold text-stone-600">每月營業 26 天、共 164.7 小時</span>
+            <button onclick="saveDefaults('operations')" id="save_ops_btn" class="hidden flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的值存為預設值">
               <span id="save_ops_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
               <span id="save_ops_label">💾 存為預設值</span>
             </button>
           </div>
-          <div class="space-y-3">
+          <div id="card_ops_body" class="hidden mt-3 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">每週平日營業天數</span>
               <div class="flex items-center gap-1"><input type="number" id="wd_days" value="4" min="0" max="5" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">天</span></div>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">平日每天營業小時</span>
-              <div class="flex items-center gap-1"><input type="number" id="wd_hours" value="5.5" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+              <div class="flex items-center gap-1"><input type="number" id="wd_hours" value="6" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">每週週末營業天數</span>
@@ -176,17 +180,17 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">週末每天營業小時</span>
-              <div class="flex items-center gap-1"><input type="number" id="we_hours" value="6.5" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+              <div class="flex items-center gap-1"><input type="number" id="we_hours" value="7" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
             </div>
-            <p class="text-xs text-stone-400">預設週一公休：週二～週五 12:00–17:30（5.5 小時）、週六日 11:00–17:30（6.5 小時）</p>
+            <p class="text-xs text-stone-400">預設週一公休：週二～週五每天 6 小時、週六日每天 7 小時</p>
             <div class="rounded-lg bg-stone-50 px-3 py-2 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-stone-700">每月營業天數</span>
-                <span class="num text-sm font-semibold text-stone-700" id="month_days_display">26 天</span>
+                <span class="num text-sm font-semibold text-stone-700" id="month_days_display">26.0 天</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-stone-700">每月營業時數</span>
-                <span class="num text-sm font-semibold text-stone-700" id="total_hours_display">151.7 小時</span>
+                <span class="num text-sm font-semibold text-stone-700" id="total_hours_display">164.7 小時</span>
               </div>
               <p class="text-xs text-stone-400">每週合計 × 52 週 ÷ 12 個月</p>
             </div>
@@ -262,9 +266,9 @@
               <p class="text-base text-stone-600">兼職</p>
               <div class="flex items-center justify-between pl-2">
                 <span class="text-sm text-stone-600">每月時數</span>
-                <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="24" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+                <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="26" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
               </div>
-              <p class="text-xs text-stone-400 pl-2">預設：正職每週上 5 天，兼職補 1 天＝平日 5.5 小時 × 52 ÷ 12 ≈ 23.8，取 24</p>
+              <p class="text-xs text-stone-400 pl-2">預設：正職每週上 5 天，兼職補 1 天＝平日 6 小時 × 52 ÷ 12 = 26</p>
               <div class="flex items-center justify-between pl-2">
                 <span class="text-sm text-stone-600">時薪</span>
                 <div class="flex items-center gap-1"><input type="number" id="pt_wage" value="200" min="0" max="2000" step="5" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
@@ -276,9 +280,9 @@
               <p class="text-xs text-stone-400 pl-2 leading-relaxed">6.2% 只含職災 0.19%＋勞退 6%。若加勞健保約 19.8%（概算：勞保＋就保 12.5% × 70%、職災 0.19%、健保 5.17% × 60% × 1.56、勞退 6%）</p>
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-stone-700">兼職每月成本</span>
-                <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">5,098 元</span>
+                <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">5,522 元</span>
               </div>
-              <p class="num text-xs text-stone-400" id="pt_hours_display">24 小時 × 200 元 × (1 + 6.2%)</p>
+              <p class="num text-xs text-stone-400" id="pt_hours_display">26 小時 × 200 元 × (1 + 6.2%)</p>
               <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 16%</p>
               <p class="hidden text-xs text-rose-500" id="pt_coverage_warn">⚠ 目前人力無法涵蓋全部營業時間</p>
             </div>
@@ -286,7 +290,7 @@
             <div class="rounded-xl px-3 py-3 mt-1" style="background:#F0EBE3; border:1px solid #DDD7CC;">
               <div class="flex items-center justify-between">
                 <span class="text-base font-bold text-stone-800">固定成本合計</span>
-                <span class="num text-base font-bold text-stone-800" id="total_fixed_display">72,898 元</span>
+                <span class="num text-base font-bold text-stone-800" id="total_fixed_display">73,322 元</span>
               </div>
             </div>
           </div>
@@ -300,7 +304,7 @@
         <div class="card bep-glow p-5 text-center relative">
           <button id="reset_profit" onclick="document.getElementById('target_profit').value=0;calc()" class="hidden absolute top-3 right-3 flex items-center gap-1 text-xs text-stone-400 hover:text-orange-500 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115.36-5.36M20 15a9 9 0 01-15.36 5.36"/></svg>Reset</button>
           <span id="bep_badge" class="inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-3">損益平衡點（BEP）月營業額</span>
-          <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">104,402</div>
+          <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">105,010</div>
           <div class="text-stone-400 text-base mb-3">元 / 月</div>
           <div class="flex items-center justify-center gap-2 mb-4">
             <span class="text-sm text-stone-400">目標月利潤</span>
@@ -308,9 +312,9 @@
             <span class="text-sm text-stone-400">元</span>
           </div>
           <div id="bep_formula" class="flex justify-center gap-4 text-sm text-stone-500">
-            <span><span id="bep_fc_label">固定成本</span> <span id="bep_fixed" class="font-semibold text-stone-700">72,898</span> 元</span>
+            <span><span id="bep_fc_label">固定成本</span> <span id="bep_fixed" class="font-semibold text-stone-700">73,322</span> 元</span>
             <span>÷</span>
-            <span>混合毛利率 <span id="bep_gm" class="font-semibold text-stone-700">60%</span></span>
+            <span>混合毛利率 <span id="bep_gm" class="font-semibold text-stone-700">69.8%</span></span>
           </div>
           <div class="mt-3 flex justify-center">
             <span class="text-xs text-stone-100 bg-stone-700 rounded-full px-3 py-1">月食材成本約 <span class="num font-semibold text-white" id="bep_food_cost">0</span> 元</span>
@@ -402,7 +406,7 @@
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-orange-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">月銷售目標</p>
-              <p class="num text-3xl font-bold text-orange-600" id="s_monthly">588</p>
+              <p class="num text-3xl font-bold text-orange-600" id="s_monthly">592</p>
               <p class="text-sm text-stone-400">份 / 月</p>
             </div>
             <div class="bg-amber-50 rounded-xl p-3 text-center">
@@ -412,7 +416,7 @@
             </div>
             <div class="bg-yellow-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">每小時目標</p>
-              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.88</p>
+              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.59</p>
               <p class="text-sm text-stone-400">份 / 小時</p>
             </div>
           </div>
@@ -649,7 +653,7 @@ function applyDefaults(d) {
   if (d.operations) {
     const o = d.operations;
     // 舊格式（days / hours 每月天數 × 每日時數）無法拆成平日 / 週末，
-    // 讀到舊格式時這四欄維持 HTML 內建預設值（平日 4 天 × 5.5h、週末 2 天 × 6.5h）
+    // 讀到舊格式時這四欄維持 HTML 內建預設值（平日 4 天 × 6h、週末 2 天 × 7h）
     setIfNum('wd_days',  o.weekdayDays);
     setIfNum('wd_hours', o.weekdayHours);
     setIfNum('we_days',  o.weekendDays);
@@ -1218,6 +1222,8 @@ function calc() {
     [fulltime > 0 ? '正職' : '', ptHours > 0 ? '兼職 ' + ptHours + ' 小時／月' : ''].filter(Boolean).join('＋') || '未設定人事';
   document.getElementById('month_days_display').textContent = fmtDec(days, 1) + ' 天';
   document.getElementById('total_hours_display').textContent = fmtDec(totalHours, 1) + ' 小時';
+  document.getElementById('card_ops_summary').textContent =
+    '每月營業 ' + +days.toFixed(1) + ' 天、共 ' + +totalHours.toFixed(1) + ' 小時';
   document.getElementById('pt_cost_display').textContent = fmt(ptCost) + ' 元';
   document.getElementById('pt_hours_display').textContent =
     ptHours + ' 小時 × ' + ptWage + ' 元 × (1 + ' + +(ptOnCost * 100).toFixed(1) + '%)';
@@ -1576,6 +1582,7 @@ function toggleCard(name) {
   if (!body || !chev) return;
   const isCollapsed = body.classList.toggle('hidden');
   chev.style.transform = isCollapsed ? 'rotate(-90deg)' : '';
+  syncCardHeader(name, isCollapsed);
   // Persist state
   try {
     sessionStorage.setItem(`aikyo_card_${name}`, isCollapsed ? 'collapsed' : 'expanded');
@@ -1583,14 +1590,21 @@ function toggleCard(name) {
 }
 
 function applyCardCollapseStates() {
-  // 產品設定、酒場各品項月售量預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
-  ['products', 'b2bqty'].forEach(name => {
+  // 產品設定、酒場各品項月售量、營運設定預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
+  ['products', 'b2bqty', 'ops'].forEach(name => {
     const collapsed = sessionStorage.getItem(`aikyo_card_${name}`) !== 'expanded';
     const body = document.getElementById(`card_${name}_body`);
     const chev = document.getElementById(`card_${name}_chev`);
     if (body) body.classList.toggle('hidden', collapsed);
     if (chev) chev.style.transform = collapsed ? 'rotate(-90deg)' : '';
+    syncCardHeader(name, collapsed);
   });
+}
+// 營運設定：收起時標題列只顯示「每月營業 X 天、共 Y 小時」，展開才顯示存檔按鈕
+function syncCardHeader(name, collapsed) {
+  if (name !== 'ops') return;
+  document.getElementById('card_ops_summary').classList.toggle('hidden', !collapsed);
+  document.getElementById('save_ops_btn').classList.toggle('hidden', collapsed);
 }
 
 function openMixModal() {
