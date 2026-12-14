@@ -373,7 +373,7 @@
         <!-- P&L 敏感度圖 -->
         <div class="card p-5">
           <p class="section-label">損益敏感度</p>
-          <p class="text-sm text-stone-400 mb-4">不同月營業額下的損益金額 — 綠色為獲利、紅色為虧損</p>
+          <p class="text-sm text-stone-400 mb-4" id="chart_desc">不同月營業額下的損益金額 — 綠色為獲利、紅色為虧損</p>
           <canvas id="bepChart" height="190"></canvas>
         </div>
 
@@ -1049,7 +1049,10 @@ function calc() {
     document.getElementById('b2b_total_direct').textContent = fmt(bep) + ' 元';
     document.getElementById('b2b_total_bar').textContent    = fmt(barRevenue) + ' 元';
     document.getElementById('b2b_total_all').textContent    = fmt(totalRevenue) + ' 元';
-    const blendedGMRate = totalRevenue > 0 ? fixedTotal / totalRevenue : 0;
+    // 全通路毛利（扣變動成本、扣返利）÷ 全通路營業額；目標利潤 > 0 時分子含目標利潤
+    const directGP = isFinite(bep) ? bep * (gm - varCostRate) : 0;
+    const blendedGMRate = totalRevenue > 0 && isFinite(totalRevenue)
+      ? (directGP + b2bContrib) / totalRevenue : 0;
     document.getElementById('b2b_blended_gm').textContent  = (blendedGMRate * 100).toFixed(1) + '%';
     const totalRebate = cells.reduce((a, c, i) =>
       a + b2bQtyEff[i] * c.price * c.gm * B2B_REBATE, 0);
@@ -1175,9 +1178,12 @@ function calc() {
   const steps = 30;
   const maxRev = bep * 2;
   const revLabels = Array.from({length: steps + 1}, (_, i) => Math.round(maxRev / steps * i));
-  // Profit = Revenue × (GM - VarCost) - FixedCosts
+  // Profit = 直營營業額 × (GM - VarCost) - 直營需承擔固定成本（已扣酒場貢獻，與 BEP 數字同口徑）
   const effectiveGM = gm - varCostRate;
-  const plData = revLabels.map(r => Math.round(r * effectiveGM - fixedTotal));
+  const plData = revLabels.map(r => Math.round(r * effectiveGM - directFC));
+  document.getElementById('chart_desc').textContent = b2bEnabled
+    ? '不同直營月營業額下的損益金額（已計入酒場貢獻）— 綠色為獲利、紅色為虧損'
+    : '不同月營業額下的損益金額 — 綠色為獲利、紅色為虧損';
   // Coloring: red if loss, green if profit
   const pointColors = plData.map(v => v < 0 ? '#EF444480' : '#22C55E80');
   const segmentColors = plData.map(v => v < 0 ? '#EF4444' : '#22C55E');
