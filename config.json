@@ -1,24 +1,30 @@
 {
   "flavors": [
     {
-      "name": "牛奶"
+      "name": "牛奶",
+      "active": true
     },
     {
-      "name": "花生"
+      "name": "花生",
+      "active": true
     }
   ],
   "types": [
     {
-      "name": "🍦 霜淇淋"
+      "name": "🍦 霜淇淋",
+      "active": true
     },
     {
-      "name": "🍨 聖代"
+      "name": "🍨 聖代",
+      "active": true
     },
     {
-      "name": "紅茶牛奶漂浮"
+      "name": "紅茶牛奶漂浮",
+      "active": true
     },
     {
-      "name": "Shot"
+      "name": "Shot",
+      "active": true
     }
   ],
   "matrix": [

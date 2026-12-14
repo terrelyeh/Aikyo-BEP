@@ -76,9 +76,9 @@
 
         <!-- 產品設定 -->
         <div class="card p-5" id="card_products">
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center justify-between">
             <button onclick="toggleCard('products')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
-              <svg id="card_products_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              <svg id="card_products_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               <p class="section-label group-hover:text-stone-700 transition-colors" style="margin-bottom:0">產品設定</p>
             </button>
             <button onclick="openItemsModal()" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="編輯口味與品項">
@@ -86,7 +86,19 @@
               編輯口味/品項
             </button>
           </div>
-          <div id="card_products_body">
+          <div id="card_products_body" class="hidden mt-4">
+            <!-- 目前在賣：口味 / 品項各一排勾選框；沒勾的不計入銷售組合、毛利率、BEP（資料保留） -->
+            <div class="mb-4 rounded-lg bg-stone-50 px-3 py-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-stone-600">目前在賣</span>
+                <button onclick="saveDefaults('products')" id="save_prod_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2 py-0.5 transition-colors duration-150 cursor-pointer" title="把目前勾選的在賣口味／品項存為預設值">
+                  <span id="save_prod_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
+                  <span id="save_prod_label">💾 存為預設值</span>
+                </button>
+              </div>
+              <div id="active_toggles" class="space-y-1"></div>
+              <p class="text-xs text-stone-400">沒勾的不計入銷售組合與損益平衡，價格、比例、月售量都會保留</p>
+            </div>
             <div id="matrix_container" class="space-y-4"></div>
           </div>
         </div>
@@ -557,6 +569,9 @@ function makeMatrix(fillVal) {
   return flavors.map(() => types.map(() => fillVal));
 }
 
+// 「目前在賣」：active 缺省（舊 config）視為 true
+function isActive(x) { return !x || x.active !== false; }
+
 // Flatten matrix into cells with full metadata, useful for calc/render loops
 function getCells() {
   const cells = [];
@@ -565,6 +580,7 @@ function getCells() {
       const cell = matrix[f][t] || { price: 0, gm: 0 };
       cells.push({
         f, t,
+        active: isActive(flavors[f]) && isActive(types[t]),
         flavorName: flavors[f].name,
         typeName:   types[t].name,
         label: `${flavors[f].name}${stripEmoji(types[t].name)}`,
@@ -588,8 +604,8 @@ async function bootstrap() {
       const data = await r.json();
       // New schema (flavors / types / matrix)
       if (Array.isArray(data.flavors) && Array.isArray(data.types) && Array.isArray(data.matrix)) {
-        flavors = data.flavors.slice(0, MAX_FLAVORS).map(f => ({ name: String(f.name) }));
-        types   = data.types.slice(0, MAX_TYPES).map(t => ({ name: String(t.name) }));
+        flavors = data.flavors.slice(0, MAX_FLAVORS).map(f => ({ name: String(f.name), active: isActive(f) }));
+        types   = data.types.slice(0, MAX_TYPES).map(t => ({ name: String(t.name), active: isActive(t) }));
         matrix  = flavors.map((_, fi) => types.map((_, ti) => {
           const cell = data.matrix[fi] && data.matrix[fi][ti];
           return cell ? { price: +cell.price, gm: +cell.gm } : { price: 100, gm: 60 };
@@ -604,6 +620,7 @@ async function bootstrap() {
     }
   } catch (_) { /* fall back to inline defaults */ }
   syncRuntimeArrays();
+  renderActiveToggles();
   renderMatrix();
   renderB2BQty();
   renderScenarioButtons();
@@ -732,16 +749,44 @@ function syncRuntimeArrays() {
   }
 }
 
+function renderActiveToggles() {
+  const el = document.getElementById('active_toggles');
+  if (!el) return;
+  const box = (kind, i, name, on, color) => `
+    <label class="inline-flex items-center gap-1 cursor-pointer select-none text-sm ${on ? '' : 'text-stone-400 line-through'}" style="${on ? 'color:' + color : ''}">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="onActiveToggle('${kind}', ${i}, this.checked)" style="accent-color:${color}">
+      ${escapeHtml(name)}
+    </label>`;
+  const line = (label, list, kind, colors) => `
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="text-xs text-stone-400 w-8 flex-shrink-0">${label}</span>
+      ${list.map((x, i) => box(kind, i, kind === 'type' ? stripEmoji(x.name) : x.name, isActive(x), colors[i % colors.length].hex)).join('')}
+    </div>`;
+  el.innerHTML = line('口味', flavors, 'flavor', FLAVOR_COLORS) + line('品項', types, 'type', TYPE_COLORS);
+}
+function onActiveToggle(kind, i, on) {
+  const list = kind === 'flavor' ? flavors : types;
+  if (!list[i]) return;
+  list[i].active = !!on;
+  renderActiveToggles();
+  renderMatrix();
+  renderB2BQty();
+  renderCustomMix();
+  calc();
+}
+
 function renderMatrix() {
   const container = document.getElementById('matrix_container');
   // Group display by type: each type = a section with all flavors as rows
   container.innerHTML = types.map((tp, ti) => {
     const tc = TYPE_COLORS[ti % TYPE_COLORS.length];
+    const typeOn = isActive(tp);
     const rows = flavors.map((fl, fi) => {
       const fc = FLAVOR_COLORS[fi % FLAVOR_COLORS.length];
       const cell = matrix[fi][ti];
+      const rowOn = typeOn && isActive(fl);
       return `
-        <div class="rounded-lg bg-stone-50 px-3 py-2.5">
+        <div class="rounded-lg bg-stone-50 px-3 py-2.5" ${rowOn ? '' : 'style="opacity:0.45" title="未在賣：不計入銷售組合與損益平衡"'}>
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-sm font-semibold" style="color:${fc.hex}">${escapeHtml(fl.name)}</span>
             <div class="flex items-center gap-1">
@@ -768,7 +813,7 @@ function renderMatrix() {
       <div>
         <p class="text-sm font-semibold mb-2 flex items-center gap-2" style="color:${tc.hex}">
           <span>${escapeHtml(tp.name)}</span>
-          <span class="text-xs font-normal text-stone-400">· ${flavors.length} 種口味</span>
+          <span class="text-xs font-normal text-stone-400">· ${flavors.length} 種口味${typeOn ? '' : '・未在賣'}</span>
         </p>
         <div class="space-y-2">${rows}</div>
       </div>
@@ -817,7 +862,7 @@ function renderB2BQty() {
   const container = document.getElementById('b2b_qty_container');
   container.innerHTML = types.map((tp, ti) => {
     const rows = flavors.map((fl, fi) => `
-      <div class="flex items-center justify-between text-sm">
+      <div class="flex items-center justify-between text-sm" ${isActive(tp) && isActive(fl) ? '' : 'style="opacity:0.45" title="未在賣：不計入酒場貢獻"'}>
         <span class="text-stone-600">${escapeHtml(fl.name)}</span>
         <div class="flex items-center gap-1">
           <input type="number" id="b2b_qty_${fi}_${ti}" value="${b2bQty[fi][ti] || 0}" min="0" max="9999" onchange="onB2BQtyChange(${fi},${ti})" style="width:72px" />
@@ -886,9 +931,10 @@ function renderCustomMix() {
     const tc = TYPE_COLORS[ti % TYPE_COLORS.length];
     const rows = flavors.map((fl, fi) => {
       const fc = FLAVOR_COLORS[fi % FLAVOR_COLORS.length];
+      const on = isActive(tp) && isActive(fl);
       return `
-        <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded">
-          <span class="text-sm font-medium" style="color:${fc.hex}">${escapeHtml(fl.name)}</span>
+        <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded" ${on ? '' : 'style="opacity:0.45"'}>
+          <span class="text-sm font-medium" style="color:${fc.hex}">${escapeHtml(fl.name)}${on ? '' : ' <span class="text-xs text-stone-400">（未在賣，不計入）</span>'}</span>
           <div class="flex items-center gap-1 flex-shrink-0">
             <input type="number" id="mix_${fi}_${ti}" value="${customMix[fi][ti] || 0}" min="0" max="100" step="5" oninput="onCustomMixChange(${fi},${ti})" style="width:64px" />
             <span class="text-xs text-stone-400">%</span>
@@ -916,10 +962,13 @@ function renderMixBreakdownTable(customScn, mixNorm) {
   let totalQty = 0;
   let totalRevenue = 0;
   let totalFoodCost = 0;
+  let totalPct = 0;
   const rows = cells.map((c, i) => {
+    if (!c.active) return '';   // 未在賣的格子不列
     const fc = FLAVOR_COLORS[c.f % FLAVOR_COLORS.length];
     const tc = TYPE_COLORS[c.t % TYPE_COLORS.length];
     const pct = (mixNorm[i] * 100);
+    totalPct += pct;
     const units = totalUnits * mixNorm[i];
     const revenue = units * c.price;
     const foodCost = revenue * (1 - c.gm);
@@ -954,7 +1003,7 @@ function renderMixBreakdownTable(customScn, mixNorm) {
       <tfoot>
         <tr class="border-t-2 border-orange-300">
           <td colspan="2" class="py-2 pr-2 text-sm font-bold text-stone-700">合計</td>
-          <td class="num py-2 pr-2 text-right text-sm font-bold text-stone-700">100%</td>
+          <td class="num py-2 pr-2 text-right text-sm font-bold text-stone-700">${totalPct.toFixed(0)}%</td>
           <td class="num py-2 pr-2 text-right text-sm font-bold text-orange-700">${fmt(totalQty)}</td>
           <td class="num py-2 pr-2 text-right text-sm font-bold text-orange-700">${fmt(totalRevenue)} 元</td>
           <td class="num py-2 text-right text-sm font-bold text-stone-700">${fmt(totalFoodCost)} 元</td>
@@ -969,8 +1018,8 @@ function onCustomMixChange(f, t) {
   calc();
 }
 function updateCustomMixTotal() {
-  let sum = 0;
-  for (const row of customMix) for (const v of row) sum += (+v || 0);
+  let sum = 0;  // 只加在賣的格子
+  for (const c of getCells()) if (c.active) sum += (+customMix[c.f][c.t] || 0);
   const el = document.getElementById('custom_mix_total');
   if (sum === 100) {
     el.innerHTML = `<span class="text-emerald-600 font-semibold">總和 100% ✓</span>`;
@@ -1037,9 +1086,12 @@ function calc() {
 
   // Flatten matrix into cells for calculation
   const cells = getCells();
+  // 未在賣的口味 / 品項整列整欄不計入（資料保留）
+  const activeCells = cells.filter(c => c.active);
+  const noActive = activeCells.length === 0;
 
   // B2B bar contribution (gross profit × (1 - rebate)) per cell
-  const b2bQtyEff = cells.map(c => b2bEnabled ? (b2bQty[c.f][c.t] || 0) : 0);
+  const b2bQtyEff = cells.map(c => (b2bEnabled && c.active) ? (b2bQty[c.f][c.t] || 0) : 0);
   const b2bContribPer = cells.map((c, i) =>
     b2bQtyEff[i] * c.price * c.gm * (1 - B2B_REBATE)
   );
@@ -1047,8 +1099,8 @@ function calc() {
   const directFC   = Math.max(0, fixedTotal - b2bContrib);
 
   // Helper: weighted scenario from a subset of cells (equal-unit weighting)
-  function buildScenarioFromCells(label, key, picked) {
-    const list = picked.length > 0 ? picked : cells;
+  function buildScenarioFromCells(label, key, list) {
+    if (list.length === 0) return { label, key, price: 0, gm: 0 };  // 全部未在賣 → 下面 BEP 走「—」
     const totalPrice = list.reduce((a, c) => a + c.price, 0);
     const price = totalPrice / list.length;
     const gm = totalPrice > 0
@@ -1058,26 +1110,26 @@ function calc() {
   }
 
   const scenarios = [];
-  // 全 [type]: all flavors of that type, equal units across flavors
+  // 全 [type]: all flavors of that type, equal units across flavors（只列在賣的）
   types.forEach((tp, ti) => {
-    const picked = cells.filter(c => c.t === ti);
-    scenarios.push(buildScenarioFromCells('全' + stripEmoji(tp.name), 'type_' + ti, picked));
+    const picked = activeCells.filter(c => c.t === ti);
+    if (picked.length) scenarios.push(buildScenarioFromCells('全' + stripEmoji(tp.name), 'type_' + ti, picked));
   });
   // 全 [flavor]: all types of that flavor, equal units across types (only when >1 flavor)
   if (flavors.length > 1) {
     flavors.forEach((fl, fi) => {
-      const picked = cells.filter(c => c.f === fi);
-      scenarios.push(buildScenarioFromCells('全' + fl.name, 'flavor_' + fi, picked));
+      const picked = activeCells.filter(c => c.f === fi);
+      if (picked.length) scenarios.push(buildScenarioFromCells('全' + fl.name, 'flavor_' + fi, picked));
     });
   }
-  // 平均混合 — equal units across all cells
-  scenarios.push(buildScenarioFromCells('平均混合', 'avg', cells));
-  // 自訂 — user-defined per-cell mix
+  // 平均混合 — equal units across all active cells
+  scenarios.push(buildScenarioFromCells('平均混合', 'avg', activeCells));
+  // 自訂 — user-defined per-cell mix；未在賣的比例視為 0，其餘重新正規化
   let mixSum = 0;
-  for (const row of customMix) for (const v of row) mixSum += (+v || 0);
+  for (const c of activeCells) mixSum += (+customMix[c.f][c.t] || 0);
   const mixAllZero = !(mixSum > 0);
   if (mixSum === 0) mixSum = 1;
-  const mixNorm = cells.map(c => (+customMix[c.f][c.t] || 0) / mixSum);
+  const mixNorm = cells.map(c => c.active ? (+customMix[c.f][c.t] || 0) / mixSum : 0);
   const customPrice = cells.reduce((a, c, i) => a + mixNorm[i] * c.price, 0) || 1;
   const customGM    = cells.reduce((a, c, i) => a + mixNorm[i] * c.price * c.gm, 0) / customPrice;
   scenarios.push({ label: '自訂', price: customPrice, key: 'custom', gm: customGM });
@@ -1092,14 +1144,21 @@ function calc() {
   const customScn = scenarios.find(s => s.key === 'custom');
   renderMixBreakdownTable(customScn, mixNorm);
 
-  // Active scenario
-  const active = scenarios.find(s => s.key === currentScenario);
+  // Active scenario（對照情境的品項 / 口味被取消勾選時退回平均混合）
+  let active = scenarios.find(s => s.key === currentScenario);
+  if (!active) {
+    currentScenario = 'avg';
+    active = scenarios.find(s => s.key === 'avg');
+    highlightScenario();
+  }
   const gm = active.gm;
   const bep = active.bep;
 
   // 分母 ≤ 0 時不印 ∞ / NaN，改成一句白話
   const bepOk = isFinite(bep);
   const bepReason = bepOk ? ''
+    : noActive
+      ? '沒有勾選任何在賣的口味或品項，請到「產品設定」勾選'
     : (currentScenario === 'custom' && mixAllZero)
       ? '銷售組合比例總和為 0，請先按「編輯比例」填入比例'
       : '毛利率低於或等於變動成本率，賣越多也無法打平';
@@ -1480,13 +1539,13 @@ function toggleCard(name) {
 }
 
 function applyCardCollapseStates() {
+  // 產品設定預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
   ['products'].forEach(name => {
-    if (sessionStorage.getItem(`aikyo_card_${name}`) === 'collapsed') {
-      const body = document.getElementById(`card_${name}_body`);
-      const chev = document.getElementById(`card_${name}_chev`);
-      if (body) body.classList.add('hidden');
-      if (chev) chev.style.transform = 'rotate(-90deg)';
-    }
+    const collapsed = sessionStorage.getItem(`aikyo_card_${name}`) !== 'expanded';
+    const body = document.getElementById(`card_${name}_body`);
+    const chev = document.getElementById(`card_${name}_chev`);
+    if (body) body.classList.toggle('hidden', collapsed);
+    if (chev) chev.style.transform = collapsed ? 'rotate(-90deg)' : '';
   });
 }
 
@@ -1615,7 +1674,7 @@ function onModalCellChange(f, t, field, value) {
 
 function addFlavorRow() {
   if (editFlavors.length >= MAX_FLAVORS) return;
-  editFlavors.push({ name: '新口味' });
+  editFlavors.push({ name: '新口味', active: true });
   // Extend matrix with a new row matching current types
   editMatrix.push(editTypes.map(() => ({ price: 100, gm: 60 })));
   editMix.push(editTypes.map(() => 0));
@@ -1632,7 +1691,7 @@ function removeFlavorRow(i) {
 }
 function addTypeRow() {
   if (editTypes.length >= MAX_TYPES) return;
-  editTypes.push({ name: '新品項' });
+  editTypes.push({ name: '新品項', active: true });
   // Extend each flavor row with a new column
   for (const row of editMatrix) row.push({ price: 100, gm: 60 });
   for (const row of editMix) row.push(0);
@@ -1717,6 +1776,7 @@ async function saveItemsToGitHub() {
     b2bQty = editFlavors.map((_, fi) => editTypes.map((_, ti) =>
       +(editB2B[fi] && editB2B[fi][ti]) || 0));
     syncRuntimeArrays();
+    renderActiveToggles();
     renderMatrix();
     renderB2BQty();
     renderScenarioButtons();
@@ -1737,6 +1797,7 @@ async function saveDefaults(kind) {
     fixedCosts: { btn: 'save_fc_btn',  spinner: 'save_fc_spinner',  label: 'save_fc_label'  },
     b2b:        { btn: 'save_b2b_btn', spinner: 'save_b2b_spinner', label: 'save_b2b_label' },
     salesMix:   { btn: 'save_mix_btn', spinner: 'save_mix_spinner', label: 'save_mix_label' },
+    products:   { btn: 'save_prod_btn', spinner: 'save_prod_spinner', label: 'save_prod_label' },
   };
   const ids = map[kind] || map.operations;
   const btnId = ids.btn, spinnerId = ids.spinner, labelId = ids.label;

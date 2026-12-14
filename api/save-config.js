@@ -15,13 +15,16 @@ function validateConfig(cfg) {
   if (!cfg || typeof cfg !== 'object') return 'Config must be an object';
   if (!Array.isArray(cfg.flavors)) return 'flavors must be an array';
   if (cfg.flavors.length < 1 || cfg.flavors.length > 5) return 'flavors length must be 1-5';
+  // active（目前在賣）可缺省，缺省視為 true
   for (const fl of cfg.flavors) {
-    if (typeof fl.name !== 'string' || !fl.name.trim()) return 'Invalid flavor name';
+    if (!fl || typeof fl.name !== 'string' || !fl.name.trim()) return 'Invalid flavor name';
+    if (fl.active !== undefined && typeof fl.active !== 'boolean') return 'Invalid flavor active';
   }
   if (!Array.isArray(cfg.types)) return 'types must be an array';
   if (cfg.types.length < 1 || cfg.types.length > 4) return 'types length must be 1-4';
   for (const tp of cfg.types) {
-    if (typeof tp.name !== 'string' || !tp.name.trim()) return 'Invalid type name';
+    if (!tp || typeof tp.name !== 'string' || !tp.name.trim()) return 'Invalid type name';
+    if (tp.active !== undefined && typeof tp.active !== 'boolean') return 'Invalid type active';
   }
   if (!Array.isArray(cfg.matrix) || cfg.matrix.length !== cfg.flavors.length) {
     return 'matrix rows must match flavors length';
@@ -82,8 +85,8 @@ function validateConfig(cfg) {
 
 function cleanConfig(cfg) {
   return {
-    flavors: cfg.flavors.map(fl => ({ name: String(fl.name).trim() })),
-    types:   cfg.types.map(tp => ({ name: String(tp.name).trim() })),
+    flavors: cfg.flavors.map(fl => ({ name: String(fl.name).trim(), active: fl.active !== false })),
+    types:   cfg.types.map(tp => ({ name: String(tp.name).trim(), active: tp.active !== false })),
     matrix:  cfg.matrix.map(row => row.map(cell => ({
       price: Math.round(Number(cell.price)),
       gm:    round1(cell.gm)   // 由食材成本反推的毛利率會有 1 位小數
