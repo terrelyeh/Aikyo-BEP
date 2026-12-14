@@ -131,7 +131,16 @@
               <input type="range" id="b2b_rebate" min="0" max="50" value="15" step="1" oninput="calc()" class="w-full cursor-pointer" style="accent-color:#9333EA" />
               <p class="text-xs text-stone-500 leading-relaxed mt-2">酒場每賣一份，返還毛利的 <span class="num font-semibold text-purple-700" id="b2b_rebate_desc">15</span>% 給酒場。填入預計月售量，計算酒場貢獻可抵多少固定成本。</p>
             </div>
-            <div id="b2b_qty_container" class="space-y-3"></div>
+            <!-- 各品項月售量：預設收起，標題顯示目前總份數（只計在賣的口味 × 品項） -->
+            <div>
+              <button onclick="toggleCard('b2bqty')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
+                <svg id="card_b2bqty_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                <span class="text-xs font-semibold text-stone-600 group-hover:text-stone-800 transition-colors" id="b2b_qty_title">各品項月售量（共 0 份）</span>
+              </button>
+              <div id="card_b2bqty_body" class="hidden mt-2">
+                <div id="b2b_qty_container" class="space-y-3"></div>
+              </div>
+            </div>
             <div class="rounded-lg bg-stone-50 px-3 py-2.5 text-xs text-stone-500 space-y-1.5" id="b2b_impact"></div>
           </div>
         </div>
@@ -858,18 +867,21 @@ function updateCellCostDisplay(f, t) {
   if (el) el.value = cellCost(matrix[f][t]);
 }
 
+// 只列在賣的口味 × 品項；沒在賣的不顯示也不計入（b2bQty 資料保留）
 function renderB2BQty() {
   const container = document.getElementById('b2b_qty_container');
-  container.innerHTML = types.map((tp, ti) => {
-    const rows = flavors.map((fl, fi) => `
-      <div class="flex items-center justify-between text-sm" ${isActive(tp) && isActive(fl) ? '' : 'style="opacity:0.45" title="未在賣：不計入酒場貢獻"'}>
+  const html = types.map((tp, ti) => {
+    if (!isActive(tp)) return '';
+    const rows = flavors.map((fl, fi) => !isActive(fl) ? '' : `
+      <div class="flex items-center justify-between text-sm">
         <span class="text-stone-600">${escapeHtml(fl.name)}</span>
         <div class="flex items-center gap-1">
-          <input type="number" id="b2b_qty_${fi}_${ti}" value="${b2bQty[fi][ti] || 0}" min="0" max="9999" onchange="onB2BQtyChange(${fi},${ti})" style="width:72px" />
+          <input type="number" id="b2b_qty_${fi}_${ti}" value="${b2bQty[fi][ti] || 0}" min="0" max="9999" oninput="onB2BQtyChange(${fi},${ti})" style="width:72px" />
           <span class="text-xs text-stone-400">份</span>
         </div>
       </div>
     `).join('');
+    if (!rows.trim()) return '';
     return `
       <div>
         <p class="text-xs font-semibold text-stone-500 mb-1.5">${escapeHtml(tp.name)} 月售量</p>
@@ -877,9 +889,11 @@ function renderB2BQty() {
       </div>
     `;
   }).join('');
+  container.innerHTML = html || '<p class="text-xs text-stone-400 italic">沒有在賣的口味／品項，請到「產品設定」勾選</p>';
 }
 function onB2BQtyChange(f, t) {
-  b2bQty[f][t] = +document.getElementById(`b2b_qty_${f}_${t}`).value;
+  const v = +document.getElementById(`b2b_qty_${f}_${t}`).value;
+  b2bQty[f][t] = (isFinite(v) && v > 0) ? v : 0;
   calc();
 }
 
@@ -1097,6 +1111,9 @@ function calc() {
   );
   const b2bContrib = b2bContribPer.reduce((a, b) => a + b, 0);
   const directFC   = Math.max(0, fixedTotal - b2bContrib);
+  // 月售量收合標題：只計在賣的口味 × 品項
+  const b2bQtyTotal = cells.reduce((a, c) => a + (c.active ? (+b2bQty[c.f][c.t] || 0) : 0), 0);
+  document.getElementById('b2b_qty_title').textContent = '各品項月售量（共 ' + fmt(b2bQtyTotal) + ' 份）';
 
   // Helper: weighted scenario from a subset of cells (equal-unit weighting)
   function buildScenarioFromCells(label, key, list) {
@@ -1539,8 +1556,8 @@ function toggleCard(name) {
 }
 
 function applyCardCollapseStates() {
-  // 產品設定預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
-  ['products'].forEach(name => {
+  // 產品設定、酒場各品項月售量預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
+  ['products', 'b2bqty'].forEach(name => {
     const collapsed = sessionStorage.getItem(`aikyo_card_${name}`) !== 'expanded';
     const body = document.getElementById(`card_${name}_body`);
     const chev = document.getElementById(`card_${name}_chev`);
