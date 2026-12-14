@@ -521,6 +521,7 @@ let chart = null;
 let editFlavors = [];
 let editTypes = [];
 let editMatrix = [];
+let editMix = [];   // salesMix 跟著 modal 的增刪口味/品項一起調整形狀
 
 function makeMatrix(fillVal) {
   return flavors.map(() => types.map(() => fillVal));
@@ -1387,6 +1388,7 @@ function openItemsModal() {
   editFlavors = clone(flavors);
   editTypes   = clone(types);
   editMatrix  = clone(matrix);
+  editMix     = clone(customMix);
   renderModalList();
   document.getElementById('modal_error').classList.add('hidden');
   document.getElementById('items_modal').classList.remove('hidden');
@@ -1494,12 +1496,14 @@ function addFlavorRow() {
   editFlavors.push({ name: '新口味' });
   // Extend matrix with a new row matching current types
   editMatrix.push(editTypes.map(() => ({ price: 100, gm: 60 })));
+  editMix.push(editTypes.map(() => 0));
   renderModalList();
 }
 function removeFlavorRow(i) {
   if (editFlavors.length <= 1) return;
   editFlavors.splice(i, 1);
   editMatrix.splice(i, 1);
+  editMix.splice(i, 1);
   renderModalList();
 }
 function addTypeRow() {
@@ -1507,12 +1511,14 @@ function addTypeRow() {
   editTypes.push({ name: '新品項' });
   // Extend each flavor row with a new column
   for (const row of editMatrix) row.push({ price: 100, gm: 60 });
+  for (const row of editMix) row.push(0);
   renderModalList();
 }
 function removeTypeRow(i) {
   if (editTypes.length <= 1) return;
   editTypes.splice(i, 1);
   for (const row of editMatrix) row.splice(i, 1);
+  for (const row of editMix) row.splice(i, 1);
   renderModalList();
 }
 function showModalError(msg) {
@@ -1567,6 +1573,9 @@ async function saveItemsToGitHub() {
     cfg.flavors = editFlavors;
     cfg.types   = editTypes;
     cfg.matrix  = normMatrix;
+    // salesMix 必須跟新的口味 × 品項同形狀，否則下次載入會錯位（新格子預設 0）
+    cfg.defaults.salesMix = editFlavors.map((_, fi) => editTypes.map((_, ti) =>
+      +(editMix[fi] && editMix[fi][ti]) || 0));
     const data = await saveConfig(cfg);
     if (data.config) {
       flavors = data.config.flavors;
@@ -1577,6 +1586,7 @@ async function saveItemsToGitHub() {
       types   = editTypes;
       matrix  = normMatrix;
     }
+    customMix = (data.config && data.config.defaults && data.config.defaults.salesMix) || cfg.defaults.salesMix;
     syncRuntimeArrays();
     renderMatrix();
     renderB2BQty();

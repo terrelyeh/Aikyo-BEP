@@ -90,9 +90,11 @@ function cleanConfig(cfg) {
         rebate: Math.round(Number(cfg.defaults.b2b.rebate))
       } : { rebate: 15 },
       ...(cfg.defaults.salesMix ? {
-        salesMix: cfg.defaults.salesMix.map(row =>
-          row.map(v => Math.round(Number(v) || 0))
-        )
+        // 對齊 flavors × types：多的截掉、缺的補 0（避免舊形狀殘留造成錯位）
+        salesMix: cfg.flavors.map((_, fi) => cfg.types.map((_, ti) => {
+          const row = cfg.defaults.salesMix[fi];
+          return Math.round(Number(row && row[ti]) || 0);
+        }))
       } : {})
     }
   };
