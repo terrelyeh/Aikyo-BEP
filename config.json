@@ -85,7 +85,7 @@
       "depreciationEnabled": false
     },
     "b2b": {
-      "rebate": 15
+      "rebate": 10
     },
     "b2bRevenue": 0,
     "salesMix": [
