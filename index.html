@@ -274,42 +274,72 @@
               </div>
               <p class="text-xs text-stone-400 mt-1">保險、記帳、網路、POS 月費…合計填一個數字</p>
             </div>
+            <!-- 正職薪資（預設收起；收起時標題列只顯示「正職每月成本 約 X 元」） -->
             <div class="border-t border-stone-100 pt-3">
-              <div class="flex items-center justify-between">
-                <span class="text-base text-stone-600">正職每月成本（含公司負擔）</span>
-                <div class="flex items-center gap-1"><input type="number" id="fulltime" value="50400" min="0" max="200000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+              <button onclick="toggleCard('ft')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
+                <svg id="card_ft_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                <span id="card_ft_title" class="hidden text-base text-stone-600 group-hover:text-stone-800 transition-colors">正職薪資</span>
+                <span id="card_ft_summary" class="num text-base text-stone-600 group-hover:text-stone-800 transition-colors">正職每月成本 約 50,390 元</span>
+              </button>
+              <div id="card_ft_body" class="hidden mt-2 space-y-2">
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">本薪</span>
+                  <div class="flex items-center gap-1"><input type="number" id="ft_base" value="40000" min="0" max="200000" step="100" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+                </div>
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">伙食費</span>
+                  <div class="flex items-center gap-1"><input type="number" id="ft_meal" value="2167" min="0" max="10000" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+                </div>
+                <p class="text-xs text-stone-400 pl-2">每天 100 × 21.67 天 ≈ 2,167</p>
+                <div class="flex items-center justify-between pl-2 gap-2">
+                  <span class="text-sm text-stone-600 leading-snug">公司負擔率<br><span class="text-xs text-stone-400">勞保、健保、勞退、職災合計</span></span>
+                  <div class="flex items-center gap-1 shrink-0"><input type="number" id="ft_oncost" value="19.5" min="0" max="60" step="0.1" onchange="calc()" /> <span class="text-sm text-stone-400">%</span></div>
+                </div>
+                <p class="text-xs text-stone-400 pl-2 leading-relaxed">負擔率為 2026 年勞保、健保、勞退、職災概算。本薪和伙食費都填 0 = 沒有正職（全兼職）</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-semibold text-stone-700">正職每月成本</span>
+                  <span class="num text-sm font-semibold text-orange-600" id="ft_cost_display">50,390 元</span>
+                </div>
+                <p class="num text-xs text-stone-400" id="ft_cost_formula">(40,000 + 2,167) × (1 + 19.5%)</p>
               </div>
-              <p class="text-xs text-stone-400 mt-1 leading-relaxed">本薪 40,000＋伙食費約 2,167（每天 100 × 21.67 天）＋公司負擔（勞保、健保、勞退、職災），2026 年估算</p>
             </div>
-            <div class="border-t border-stone-100 pt-3 space-y-2">
-              <p class="text-base text-stone-600">兼職</p>
-              <div class="flex items-center justify-between pl-2">
-                <span class="text-sm text-stone-600">每月時數</span>
-                <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="26" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+            <!-- 兼職（預設收起；收起時標題列只顯示「兼職每月成本 約 Y 元」） -->
+            <div class="border-t border-stone-100 pt-3">
+              <button onclick="toggleCard('pt')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
+                <svg id="card_pt_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                <span id="card_pt_title" class="hidden text-base text-stone-600 group-hover:text-stone-800 transition-colors">兼職</span>
+                <span id="card_pt_summary" class="num text-base text-stone-600 group-hover:text-stone-800 transition-colors">兼職每月成本 約 5,522 元</span>
+              </button>
+              <div id="card_pt_body" class="hidden mt-2 space-y-2">
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">每月時數</span>
+                  <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="26" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+                </div>
+                <p class="text-xs text-stone-400 pl-2">預設：正職每週上 5 天，兼職補 1 天＝平日 6 小時 × 52 ÷ 12 = 26</p>
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">時薪</span>
+                  <div class="flex items-center gap-1"><input type="number" id="pt_wage" value="200" min="0" max="2000" step="5" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
+                </div>
+                <div class="flex items-center justify-between pl-2">
+                  <span class="text-sm text-stone-600">公司負擔率</span>
+                  <div class="flex items-center gap-1"><input type="number" id="pt_oncost" value="6.2" min="0" max="100" step="0.1" onchange="calc()" /> <span class="text-sm text-stone-400">%</span></div>
+                </div>
+                <p class="text-xs text-stone-400 pl-2 leading-relaxed">6.2% 只含職災 0.19%＋勞退 6%。若加勞健保約 19.8%（概算：勞保＋就保 12.5% × 70%、職災 0.19%、健保 5.17% × 60% × 1.56、勞退 6%）</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-semibold text-stone-700">兼職每月成本</span>
+                  <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">5,522 元</span>
+                </div>
+                <p class="num text-xs text-stone-400" id="pt_hours_display">26 小時 × 200 元 × (1 + 6.2%)</p>
+                <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 16%</p>
               </div>
-              <p class="text-xs text-stone-400 pl-2">預設：正職每週上 5 天，兼職補 1 天＝平日 6 小時 × 52 ÷ 12 = 26</p>
-              <div class="flex items-center justify-between pl-2">
-                <span class="text-sm text-stone-600">時薪</span>
-                <div class="flex items-center gap-1"><input type="number" id="pt_wage" value="200" min="0" max="2000" step="5" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
-              </div>
-              <div class="flex items-center justify-between pl-2">
-                <span class="text-sm text-stone-600">公司負擔率</span>
-                <div class="flex items-center gap-1"><input type="number" id="pt_oncost" value="6.2" min="0" max="100" step="0.1" onchange="calc()" /> <span class="text-sm text-stone-400">%</span></div>
-              </div>
-              <p class="text-xs text-stone-400 pl-2 leading-relaxed">6.2% 只含職災 0.19%＋勞退 6%。若加勞健保約 19.8%（概算：勞保＋就保 12.5% × 70%、職災 0.19%、健保 5.17% × 60% × 1.56、勞退 6%）</p>
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-stone-700">兼職每月成本</span>
-                <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">5,522 元</span>
-              </div>
-              <p class="num text-xs text-stone-400" id="pt_hours_display">26 小時 × 200 元 × (1 + 6.2%)</p>
-              <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 16%</p>
-              <p class="hidden text-xs text-rose-500" id="pt_coverage_warn">⚠ 目前人力無法涵蓋全部營業時間</p>
             </div>
+            <!-- 放在收合區塊外：兩塊都收起時也看得到 -->
+            <p class="hidden text-xs text-rose-500" id="pt_coverage_warn">⚠ 沒有正職，兼職時數無法涵蓋全部營業時間</p>
             <p class="text-xs text-stone-400">註：2027-01-01 起基本工資調為月薪 30,900／時薪 205。</p>
             <div class="rounded-xl px-3 py-3 mt-1" style="background:#F0EBE3; border:1px solid #DDD7CC;">
               <div class="flex items-center justify-between">
                 <span class="text-base font-bold text-stone-800">固定成本合計</span>
-                <span class="num text-base font-bold text-stone-800" id="total_fixed_display">73,322 元</span>
+                <span class="num text-base font-bold text-stone-800" id="total_fixed_display">73,312 元</span>
               </div>
             </div>
           </div>
@@ -323,7 +353,7 @@
         <div class="card bep-glow p-5 text-center relative">
           <button id="reset_profit" onclick="document.getElementById('target_profit').value=0;calc()" class="hidden absolute top-3 right-3 flex items-center gap-1 text-xs text-stone-400 hover:text-orange-500 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115.36-5.36M20 15a9 9 0 01-15.36 5.36"/></svg>Reset</button>
           <span id="bep_badge" class="inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-3">損益平衡點（BEP）月營業額</span>
-          <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">105,010</div>
+          <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">105,032</div>
           <div class="text-stone-400 text-base mb-3">元 / 月</div>
           <div class="flex items-center justify-center gap-2 mb-4">
             <span class="text-sm text-stone-400">目標月利潤</span>
@@ -331,12 +361,12 @@
             <span class="text-sm text-stone-400">元</span>
           </div>
           <div id="bep_formula" class="flex justify-center gap-4 text-sm text-stone-500">
-            <span><span id="bep_fc_label">固定成本</span> <span id="bep_fixed" class="font-semibold text-stone-700">73,322</span> 元</span>
+            <span><span id="bep_fc_label">固定成本</span> <span id="bep_fixed" class="font-semibold text-stone-700">73,312</span> 元</span>
             <span>÷</span>
-            <span>混合毛利率 <span id="bep_gm" class="font-semibold text-stone-700">69.8%</span></span>
+            <span>平均毛利率 <span id="bep_gm" class="font-semibold text-stone-700">69.8%</span></span>
           </div>
           <div class="mt-3 flex justify-center">
-            <span class="text-xs text-stone-100 bg-stone-700 rounded-full px-3 py-1">月食材成本約 <span class="num font-semibold text-white" id="bep_food_cost">0</span> 元</span>
+            <span class="text-xs text-stone-100 bg-stone-700 rounded-full px-3 py-1">月食材成本約 <span class="num font-semibold text-white" id="bep_food_cost">31,720</span> 元</span>
           </div>
           <p id="var_zero_hint" class="hidden mt-2 text-xs text-rose-500">⚠ 變動成本率為 0%：尚未計入金流手續費與包材</p>
           <p id="bep_note" class="hidden mt-2 text-sm text-rose-500"></p>
@@ -428,7 +458,7 @@
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-orange-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">月銷售目標</p>
-              <p class="num text-3xl font-bold text-orange-600" id="s_monthly">592</p>
+              <p class="num text-3xl font-bold text-orange-600" id="s_monthly">590</p>
               <p class="text-sm text-stone-400">份 / 月</p>
             </div>
             <div class="bg-amber-50 rounded-xl p-3 text-center">
@@ -438,7 +468,7 @@
             </div>
             <div class="bg-yellow-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">每小時目標</p>
-              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.59</p>
+              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.58</p>
               <p class="text-sm text-stone-400">份 / 小時</p>
             </div>
           </div>
@@ -687,12 +717,20 @@ function applyDefaults(d) {
     setIfNum('we_hours', o.weekendHours);
   }
   // 人事：新格式在 defaults.staffing。
-  // 舊格式 fallback：正職取 fixedCosts.fulltime、兼職時薪取 operations.ptWage；
+  // 正職：本薪／伙食費／負擔率三欄；只有總額（staffing.fulltimeCost，更舊的 fixedCosts.fulltime）時拆開。
+  // 兼職時薪舊格式取 operations.ptWage；
   // 舊的 ptPct（cover 比例）/ ptCount（每人 1,700）已不使用，兼職時數與負擔率用內建預設值。
   const s = d.staffing || {};
   const oldOps = d.operations || {};
   const oldFc  = d.fixedCosts || {};
-  setIfNum('fulltime',  s.fulltimeCost !== undefined ? s.fulltimeCost : oldFc.fulltime);
+  const hasFtParts = ['fulltimeBase', 'fulltimeMeal', 'fulltimeOnCostPct'].some(k => s[k] !== undefined);
+  const ftTotal = s.fulltimeCost !== undefined ? s.fulltimeCost : oldFc.fulltime;
+  const ft = (!hasFtParts && typeof ftTotal === 'number' && isFinite(ftTotal))
+    ? splitFulltimeCost(ftTotal)
+    : { base: s.fulltimeBase, meal: s.fulltimeMeal, pct: s.fulltimeOnCostPct };
+  setIfNum('ft_base',   ft.base);
+  setIfNum('ft_meal',   ft.meal);
+  setIfNum('ft_oncost', ft.pct);
   setIfNum('pt_hours',  s.ptHours);
   setIfNum('pt_wage',   s.ptWage !== undefined ? s.ptWage : oldOps.ptWage);
   setIfNum('pt_oncost', s.ptOnCostPct);
@@ -720,6 +758,22 @@ function applyDefaults(d) {
     customMix = newMix;
   }
 }
+// 舊 config 只有正職總額 → 伙食費 2,167、負擔率 19.5%，本薪 = 總額 ÷ 1.195 − 2,167（最小 0）。
+// 總額 0（全兼職）時伙食費也是 0，不會憑空多出成本。api/save-config.js 用同一算法
+const FT_MEAL_DEFAULT = 2167;
+const FT_ONCOST_DEFAULT = 19.5;
+function splitFulltimeCost(total) {
+  const beforeOnCost = Math.max(0, total) / (1 + FT_ONCOST_DEFAULT / 100);
+  return {
+    base: Math.max(0, Math.round(beforeOnCost - FT_MEAL_DEFAULT)),
+    meal: Math.min(FT_MEAL_DEFAULT, Math.round(beforeOnCost)),
+    pct:  FT_ONCOST_DEFAULT
+  };
+}
+// 正職每月成本 =（本薪 + 伙食費）×（1 + 負擔率），四捨五入整數
+function fulltimeCostOf(base, meal, pct) {
+  return Math.round((Math.max(0, base) + Math.max(0, meal)) * (1 + Math.max(0, pct) / 100));
+}
 function setIfNum(id, v) {
   if (typeof v === 'number' && isFinite(v)) {
     const el = document.getElementById(id);
@@ -740,8 +794,10 @@ function readCurrentConfig() {
         weekendHours: +document.getElementById('we_hours').value,
       },
       staffing: {
-        fulltimeCost: +document.getElementById('fulltime').value,
-        ptHours:      +document.getElementById('pt_hours').value,
+        fulltimeBase:      +document.getElementById('ft_base').value || 0,
+        fulltimeMeal:      +document.getElementById('ft_meal').value || 0,
+        fulltimeOnCostPct: +document.getElementById('ft_oncost').value || 0,
+        ptHours:     +document.getElementById('pt_hours').value,
         ptWage:       +document.getElementById('pt_wage').value,
         ptOnCostPct:  +document.getElementById('pt_oncost').value,
       },
@@ -1131,7 +1187,11 @@ function calc() {
   const utilities   = +document.getElementById('utilities').value;
   const depEnabled  = document.getElementById('depreciation_enabled').checked;
   const depreciation= depEnabled ? +document.getElementById('depreciation').value : 0;
-  const fulltime    = +document.getElementById('fulltime').value;
+  // 正職：（本薪 + 伙食費）×（1 + 公司負擔率）；本薪、伙食費都 0 = 全兼職
+  const ftBase      = +document.getElementById('ft_base').value || 0;
+  const ftMeal      = +document.getElementById('ft_meal').value || 0;
+  const ftOnCostPct = +document.getElementById('ft_oncost').value || 0;
+  const fulltime    = fulltimeCostOf(ftBase, ftMeal, ftOnCostPct);
   const otherFixed  = +document.getElementById('other_fixed').value || 0;
   const varCostRate = +document.getElementById('var_cost_pct').value / 100;
   const targetProfit= +document.getElementById('target_profit').value;
@@ -1275,6 +1335,11 @@ function calc() {
   document.getElementById('total_hours_display').textContent = fmtDec(totalHours, 1) + ' 小時';
   document.getElementById('card_ops_summary').textContent =
     '每月營業 ' + +days.toFixed(1) + ' 天、共 ' + +totalHours.toFixed(1) + ' 小時';
+  document.getElementById('ft_cost_display').textContent = fmt(fulltime) + ' 元';
+  document.getElementById('ft_cost_formula').textContent =
+    '(' + fmt(ftBase) + ' + ' + fmt(ftMeal) + ') × (1 + ' + +ftOnCostPct.toFixed(1) + '%)';
+  document.getElementById('card_ft_summary').textContent = '正職每月成本 約 ' + fmt(fulltime) + ' 元';
+  document.getElementById('card_pt_summary').textContent = '兼職每月成本 約 ' + fmt(ptCost) + ' 元';
   document.getElementById('pt_cost_display').textContent = fmt(ptCost) + ' 元';
   document.getElementById('pt_hours_display').textContent =
     ptHours + ' 小時 × ' + ptWage + ' 元 × (1 + ' + +(ptOnCost * 100).toFixed(1) + '%)';
@@ -1667,8 +1732,8 @@ function toggleCard(name) {
 }
 
 function applyCardCollapseStates() {
-  // 產品設定、酒場各品項月售量、營運設定預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
-  ['products', 'b2bqty', 'ops'].forEach(name => {
+  // 產品設定、酒場各品項月售量、營運設定、正職薪資、兼職預設收起（HTML 起始就是 hidden）；這個 session 展開過才維持展開
+  ['products', 'b2bqty', 'ops', 'ft', 'pt'].forEach(name => {
     const collapsed = sessionStorage.getItem(`aikyo_card_${name}`) !== 'expanded';
     const body = document.getElementById(`card_${name}_body`);
     const chev = document.getElementById(`card_${name}_chev`);
@@ -1678,9 +1743,14 @@ function applyCardCollapseStates() {
   });
 }
 // 營運設定：收起時標題下方顯示「每月營業 X 天、共 Y 小時」；存檔按鈕收起、展開都在標題列
+// 正職薪資／兼職：收起時標題列只顯示「…每月成本 約 X 元」，展開時顯示區塊名稱（數字在 calc() 更新）
 function syncCardHeader(name, collapsed) {
-  if (name !== 'ops') return;
-  document.getElementById('card_ops_summary').classList.toggle('hidden', !collapsed);
+  if (name === 'ops') {
+    document.getElementById('card_ops_summary').classList.toggle('hidden', !collapsed);
+  } else if (name === 'ft' || name === 'pt') {
+    document.getElementById(`card_${name}_summary`).classList.toggle('hidden', !collapsed);
+    document.getElementById(`card_${name}_title`).classList.toggle('hidden', collapsed);
+  }
 }
 
 function openMixModal() {
