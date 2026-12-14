@@ -159,7 +159,7 @@
               <svg id="card_ops_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               <p class="section-label group-hover:text-stone-700 transition-colors" style="margin-bottom:0">營運設定</p>
             </button>
-            <span id="card_ops_summary" class="num text-xs font-semibold text-stone-600">每月營業 26 天、共 151.7 小時</span>
+            <span id="card_ops_summary" class="num text-xs font-semibold text-stone-600">每月營業 26 天、共 164.7 小時</span>
             <button onclick="saveDefaults('operations')" id="save_ops_btn" class="hidden flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的值存為預設值">
               <span id="save_ops_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
               <span id="save_ops_label">💾 存為預設值</span>
@@ -172,7 +172,7 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">平日每天營業小時</span>
-              <div class="flex items-center gap-1"><input type="number" id="wd_hours" value="5.5" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+              <div class="flex items-center gap-1"><input type="number" id="wd_hours" value="6" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">每週週末營業天數</span>
@@ -180,17 +180,17 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-base text-stone-600">週末每天營業小時</span>
-              <div class="flex items-center gap-1"><input type="number" id="we_hours" value="6.5" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+              <div class="flex items-center gap-1"><input type="number" id="we_hours" value="7" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
             </div>
-            <p class="text-xs text-stone-400">預設週一公休：週二～週五 12:00–17:30（5.5 小時）、週六日 11:00–17:30（6.5 小時）</p>
+            <p class="text-xs text-stone-400">預設週一公休：週二～週五每天 6 小時、週六日每天 7 小時</p>
             <div class="rounded-lg bg-stone-50 px-3 py-2 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-stone-700">每月營業天數</span>
-                <span class="num text-sm font-semibold text-stone-700" id="month_days_display">26 天</span>
+                <span class="num text-sm font-semibold text-stone-700" id="month_days_display">26.0 天</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-stone-700">每月營業時數</span>
-                <span class="num text-sm font-semibold text-stone-700" id="total_hours_display">151.7 小時</span>
+                <span class="num text-sm font-semibold text-stone-700" id="total_hours_display">164.7 小時</span>
               </div>
               <p class="text-xs text-stone-400">每週合計 × 52 週 ÷ 12 個月</p>
             </div>
@@ -283,7 +283,7 @@
                 <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">5,098 元</span>
               </div>
               <p class="num text-xs text-stone-400" id="pt_hours_display">24 小時 × 200 元 × (1 + 6.2%)</p>
-              <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 16%</p>
+              <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 15%</p>
               <p class="hidden text-xs text-rose-500" id="pt_coverage_warn">⚠ 目前人力無法涵蓋全部營業時間</p>
             </div>
             <p class="text-xs text-stone-400">註：2027-01-01 起基本工資調為月薪 30,900／時薪 205。</p>
@@ -416,7 +416,7 @@
             </div>
             <div class="bg-yellow-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">每小時目標</p>
-              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.88</p>
+              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.57</p>
               <p class="text-sm text-stone-400">份 / 小時</p>
             </div>
           </div>
@@ -653,7 +653,7 @@ function applyDefaults(d) {
   if (d.operations) {
     const o = d.operations;
     // 舊格式（days / hours 每月天數 × 每日時數）無法拆成平日 / 週末，
-    // 讀到舊格式時這四欄維持 HTML 內建預設值（平日 4 天 × 5.5h、週末 2 天 × 6.5h）
+    // 讀到舊格式時這四欄維持 HTML 內建預設值（平日 4 天 × 6h、週末 2 天 × 7h）
     setIfNum('wd_days',  o.weekdayDays);
     setIfNum('wd_hours', o.weekdayHours);
     setIfNum('we_days',  o.weekendDays);

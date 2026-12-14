@@ -68,9 +68,9 @@
   "defaults": {
     "operations": {
       "weekdayDays": 4,
-      "weekdayHours": 5.5,
+      "weekdayHours": 6,
       "weekendDays": 2,
-      "weekendHours": 6.5
+      "weekendHours": 7
     },
     "staffing": {
       "fulltimeCost": 50400,
