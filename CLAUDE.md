@@ -1,6 +1,6 @@
 # CLAUDE.md — Project Context
 
-> Last updated: 2026-05-04（CMS 擴充至營運 / 固定成本預設值）
+> Last updated: 2026-12-14（人事簡化、平日 / 週末營業時間、config 新結構與舊格式轉換）
 
 ## Project Overview
 
@@ -14,7 +14,26 @@
 - 字型：Noto Sans TC（中文）/ Inter（數字，tabular-nums）
 - 部署：Vercel（push to main 自動部署，aikyo-bep.vercel.app）
 - 密碼閘門：SHA-256 hash 比對，sessionStorage 保持登入
-- 設定資料（CMS）：`config.json` 存於 repo（含 `items` + `defaults.operations` + `defaults.fixedCosts`）。前端 fetch 後渲染品項 + 套用預設值；編輯時透過 `/api/save-config` 用 GitHub API commit 回 main
+- 設定資料（CMS）：`config.json` 存於 repo。前端 fetch 後渲染品項 + 套用預設值；編輯時透過 `/api/save-config` 用 GitHub API commit 回 main
+
+### config.json 結構
+
+```jsonc
+{
+  "flavors": [{ "name": "牛奶" }, ...],          // 口味（1–5）
+  "types":   [{ "name": "🍦 霜淇淋" }, ...],      // 品項類型（1–4）
+  "matrix":  [[{ "price": 130, "gm": 70 }, ...]], // flavors × types
+  "defaults": {
+    "operations": { "weekdayDays": 4, "weekdayHours": 5.5, "weekendDays": 2, "weekendHours": 6.5 },
+    "staffing":   { "fulltimeCost": 50400, "ptHours": 40, "ptWage": 200, "ptOnCostPct": 6.2 },
+    "fixedCosts": { "rent": 13000, "utilities": 4400, "depreciation": 11590, "depreciationEnabled": false },
+    "b2b":        { "rebate": 15 },
+    "salesMix":   [[40, 20, 0, 0], [10, 10, 0, 0]]  // 跟 matrix 同形狀（flavors × types）
+  }
+}
+```
+
+**舊格式轉換**（`applyDefaults()`）：舊版 `operations.days/hours/ptPct/ptCount`、`fixedCosts.fulltime` 仍可讀 —— 正職取 `fixedCosts.fulltime`、兼職時薪取 `operations.ptWage`，營業時間 / 兼職時數 / 負擔率改用 HTML 內建預設值；`salesMix` 形狀不符時依索引對齊、缺的補 0。Server 收到舊格式（沒有 `weekdayDays` 或 `staffing`）會回 400「頁面版本過舊，請重新整理」，不會寫入。
 
 ## Directory Structure
 
@@ -46,18 +65,18 @@
 | 區塊 | 說明 |
 |---|---|
 | Password Gate | SHA-256 密碼閘門，通過後 `sessionStorage` 記住 |
-| Header | 標題、標籤（保守版 / 正職 cover 50%）、POS 外連結 |
+| Header | 標題、人事標籤（跟參數連動，例「正職＋兼職 40 小時／月」）、POS 外連結 |
 | LEFT: Controls | 左欄 360px，5 張卡片由上到下 |
 | RIGHT: Results | 右欄自適應，結果即時更新 |
 | Footer | 免責聲明、GitHub 連結 |
 
 ### 左側控制卡片（5 張）
 
-1. **產品設定** — 動態 N 品項（1–5 個，從 `config.json` 載入），每項可調售價 + 毛利率 slider；右上角 `✏️ 編輯品項` → modal 增刪改名 + 寫回 GitHub
-2. **通路設定** — 酒場合作 B2B toggle（選用模組），開啟後 per item 月售量輸入，返利 20%
-3. **營運設定** — 營業天數、時數、當月總時數（顯示）、PT cover 比例 / 時薪 / 人數；右上角 `💾 存為預設值` 寫回 `config.json`
+1. **產品設定** — 口味 × 品項矩陣（從 `config.json` 載入），每格可調售價 + 毛利率 slider；右上角 `✏️ 編輯口味/品項` → modal 增刪改名 + 寫回 GitHub（salesMix 會跟著改形狀）
+2. **通路設定** — 酒場合作 B2B toggle（選用模組），開啟後每格月售量輸入，返利比例可調（預設 15%）
+3. **營運設定** — 每週平日天數 / 平日每天小時 / 每週週末天數 / 週末每天小時；自動顯示每月營業天數與時數（每週合計 × 52 ÷ 12）；`💾 存為預設值`
 4. **變動成本** — 每筆交易變動成本率 slider（0-30%），含可收合的參考區間
-5. **每月固定成本** — 房租、水電、折舊（toggle，可關閉）、正職薪資；PT 排班 + 勞保自動計算；右上角 `💾 存為預設值` 寫回 `config.json`
+5. **每月固定成本** — 房租、水電、折舊（toggle）、正職每月成本（含公司負擔）、兼職（每月時數 / 時薪 / 公司負擔率）；`💾 存為預設值`
 
 ### 右側結果區塊
 
@@ -75,15 +94,26 @@
 
 - 目標利潤 = 0 時 → 就是 BEP（損益平衡）
 - 酒場未開啟時 → 酒場貢獻 = 0
-- 變動成本率 = 0 時 → 分母退化為毛利率
+- 變動成本率 = 0 時 → 分母退化為毛利率，結果卡會提醒「尚未計入金流手續費與包材」
+
+```
+每月營業天數 = (平日天數 + 週末天數) × 52 ÷ 12
+每月營業時數 = (平日天數 × 平日時數 + 週末天數 × 週末時數) × 52 ÷ 12
+每日份數 = 月份數 ÷ 每月營業天數；每小時份數 = 月份數 ÷ 每月營業時數
+兼職月成本 = 每月時數 × 時薪 × (1 + 公司負擔率)
+固定成本 = 房租 + 水電 + 折舊(可關) + 正職每月成本 + 兼職月成本
+```
+
+- 敏感度圖的損益線用「固定成本 − 酒場貢獻」，所以交叉點 = BEP 數字
+- 全通路綜合毛利率 =（直營毛利（扣變動成本）+ 酒場貢獻）÷ 全通路營業額
 
 ### JS 結構
 
 - `checkPW()` — 密碼驗證（SHA-256），通過後把原始密碼存 `sessionStorage.aikyo_pw` 以供 API 認證
-- `bootstrap()` — fetch `config.json` → `applyDefaults()` 把 `defaults.operations` / `defaults.fixedCosts` 套到 input value → 渲染所有動態區塊 → `calc()`
-- `calc()` — 主計算函式，所有輸入 `onchange` / `oninput` 都呼叫它，內部用 `items` 陣列
-- `renderItems` / `renderB2BQty` / `renderScenarioButtons` / `renderCustomMix` — 依 `items` 重渲染對應區塊
-- `setScenario(key)` — `'item_<i>' | 'avg' | 'custom'`
+- `bootstrap()` — fetch `config.json` → `applyDefaults()` 把 `defaults.*` 套到 input value（含舊格式轉換）→ 渲染所有動態區塊 → `calc()`
+- `calc()` — 主計算函式，所有輸入 `onchange` / `oninput` 都呼叫它，內部用 `getCells()` 攤平的口味 × 品項格子
+- `renderMatrix` / `renderB2BQty` / `renderScenarioButtons` / `renderCustomMix` — 依 `flavors` × `types` 重渲染對應區塊
+- `setScenario(key)` — `'type_<i>' | 'flavor_<i>' | 'avg' | 'custom'`
 - `readCurrentConfig()` — 從目前所有 inputs 組出完整 config 物件
 - `saveConfig(config)` — 共用：POST 到 `/api/save-config`，回傳 server 清洗後的 config
 - `openItemsModal()` / `saveItemsToGitHub()` — 品項編輯 modal，按 save 時呼叫 `saveConfig`
@@ -124,7 +154,8 @@ git push origin main
 
 - **BEP 公式分母不能為零**：如果 `毛利率 ≤ 變動成本率`，BEP 會變成 Infinity。程式碼有 `effectiveGM > 0` 的 guard，但要注意不要讓 slider 設到不合理的值
 - **B2B 貢獻只抵固定成本，不影響變動成本計算**：酒場的毛利貢獻（扣完 20% rebate）直接從固定成本分子扣除，變動成本率只作用在直營 BEP 的分母
-- **PT 勞保是固定 1,700 元 × 人數**：這是簡化計算，實際勞保級距會不同
+- **人事是刻意簡化的兩項輸入**：正職一個月成本數字（含公司負擔）、兼職只用一個公司負擔率（預設 6.2% = 職災 0.19% + 勞退 6%；加勞健保約 19.8%，概算）。不做級距查表、不拆欄、不做費率常數區
+- **salesMix 必須跟 matrix 同形狀**：編輯口味/品項時 modal 會同步增刪 `editMix`，server 存檔時也會對齊；之前曾因舊 3 × 2 形狀殘留，讓後加的品項銷量永遠是 0
 - **密碼 hash 寫死在 JS 裡**：改密碼需要重新算 SHA-256 hash 並**同時更新兩處** — `index.html` 的 `PW_HASH` + `api/save-config.js` 的 `PW_HASH`，否則 CMS 寫回會 401
 - **CMS 認證流程**：login 時把原始密碼存 `sessionStorage.aikyo_pw`，存檔時 POST 給 serverless function；function 用 GitHub PAT (`GITHUB_TOKEN` env) 寫 `config.json` 回 main，會觸發 Vercel 自動部署 → 頁面下次 reload 才會看到新值
 - **CMS 寫回永遠是整份 config**：所有 save 動作（品項 / 營運預設 / 固定成本預設）都送整份 `config.json` 到 `/api/save-config`，server 不做 partial merge — 前端 `readCurrentConfig()` 必須涵蓋所有目前狀態，否則會清掉沒讀到的欄位
