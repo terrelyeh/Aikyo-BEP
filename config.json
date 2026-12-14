@@ -87,6 +87,7 @@
     "b2b": {
       "rebate": 15
     },
+    "b2bRevenue": 0,
     "salesMix": [
       [
         40,

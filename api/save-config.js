@@ -71,6 +71,8 @@ function validateConfig(cfg) {
     if (typeof d.b2b !== 'object' || d.b2b === null) return 'Invalid b2b';
     if (!isPosNum(d.b2b.rebate, 100)) return 'Invalid b2b.rebate';
   }
+  // 酒場銷售總營業額（月）可缺省，缺省視為 0（= 用逐品項月售量算）
+  if (d.b2bRevenue !== undefined && !isPosNum(d.b2bRevenue, 1e8)) return 'Invalid b2bRevenue';
   if (d.salesMix !== undefined) {
     if (!Array.isArray(d.salesMix)) return 'salesMix must be an array';
     for (const row of d.salesMix) {
@@ -114,6 +116,7 @@ function cleanConfig(cfg) {
       b2b: cfg.defaults.b2b ? {
         rebate: Math.round(Number(cfg.defaults.b2b.rebate))
       } : { rebate: 15 },
+      b2bRevenue: Math.round(Number(cfg.defaults.b2bRevenue) || 0),
       ...(cfg.defaults.salesMix ? {
         // 對齊 flavors × types：多的截掉、缺的補 0（避免舊形狀殘留造成錯位）
         salesMix: cfg.flavors.map((_, fi) => cfg.types.map((_, ti) => {

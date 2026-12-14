@@ -108,7 +108,7 @@
           <div class="flex items-center justify-between mb-3">
             <p class="section-label" style="margin-bottom:0">通路設定</p>
             <div class="flex items-center gap-2">
-              <button onclick="saveDefaults('b2b')" id="save_b2b_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-purple-600 border border-stone-200 hover:border-purple-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的返利比例存為預設值">
+              <button onclick="saveDefaults('b2b')" id="save_b2b_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-purple-600 border border-stone-200 hover:border-purple-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的返利比例與酒場總營業額存為預設值">
                 <span id="save_b2b_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
                 <span id="save_b2b_label">💾 存為預設值</span>
               </button>
@@ -129,7 +129,7 @@
                 <span class="num text-xs font-semibold text-purple-700" id="b2b_rebate_display">15%</span>
               </div>
               <input type="range" id="b2b_rebate" min="0" max="50" value="15" step="1" oninput="calc()" class="w-full cursor-pointer" style="accent-color:#9333EA" />
-              <p class="text-xs text-stone-500 leading-relaxed mt-2">酒場每賣一份，返還毛利的 <span class="num font-semibold text-purple-700" id="b2b_rebate_desc">15</span>% 給酒場。填入預計月售量，計算酒場貢獻可抵多少固定成本。</p>
+              <p class="text-xs text-stone-500 leading-relaxed mt-2">酒場每賣一份，返還毛利的 <span class="num font-semibold text-purple-700" id="b2b_rebate_desc">15</span>% 給酒場。填入預計月售量或月總營業額，計算酒場貢獻可抵多少固定成本。</p>
             </div>
             <!-- 各品項月售量：預設收起，標題顯示目前總份數（只計在賣的口味 × 品項） -->
             <div>
@@ -140,6 +140,14 @@
               <div id="card_b2bqty_body" class="hidden mt-2">
                 <div id="b2b_qty_container" class="space-y-3"></div>
               </div>
+            </div>
+            <!-- 酒場銷售總營業額（月）：有填（> 0）就改用「總營業額 × 平均毛利率」估算，品項份數不計 -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-stone-600">酒場銷售總營業額（月）</span>
+                <div class="flex items-center gap-1"><input type="number" id="b2b_revenue" value="0" min="0" max="10000000" step="1000" oninput="calc()" style="width:96px" /> <span class="text-sm text-stone-400">元</span></div>
+              </div>
+              <p class="text-xs text-purple-600" id="b2b_method">依各品項月售量計算</p>
             </div>
             <div class="rounded-lg bg-stone-50 px-3 py-2.5 text-xs text-stone-500 space-y-1.5" id="b2b_impact"></div>
           </div>
@@ -669,6 +677,7 @@ function applyDefaults(d) {
     }
   }
   if (d.b2b) setIfNum('b2b_rebate', d.b2b.rebate);
+  setIfNum('b2b_revenue', d.b2bRevenue);   // 舊 config 沒有這欄 → 維持 0（逐品項月售量算法）
   if (Array.isArray(d.salesMix)) {
     // Apply salesMix to customMix global, clamped to current matrix shape
     const newMix = makeMatrix(0);
@@ -716,6 +725,7 @@ function readCurrentConfig() {
       b2b: {
         rebate: +document.getElementById('b2b_rebate').value
       },
+      b2bRevenue: Math.max(0, +document.getElementById('b2b_revenue').value || 0),
       salesMix: customMix.map(row => row.map(v => +v || 0))
     }
   };
@@ -1104,16 +1114,38 @@ function calc() {
   const activeCells = cells.filter(c => c.active);
   const noActive = activeCells.length === 0;
 
-  // B2B bar contribution (gross profit × (1 - rebate)) per cell
-  const b2bQtyEff = cells.map(c => (b2bEnabled && c.active) ? (b2bQty[c.f][c.t] || 0) : 0);
+  // 銷售組合（自訂）— 未在賣的比例視為 0，其餘重新正規化。
+  // 先算好，酒場「總營業額」算法要用它的平均毛利率
+  let mixSum = 0;
+  for (const c of activeCells) mixSum += (+customMix[c.f][c.t] || 0);
+  const mixAllZero = !(mixSum > 0);
+  if (mixSum === 0) mixSum = 1;
+  const mixNorm = cells.map(c => c.active ? (+customMix[c.f][c.t] || 0) / mixSum : 0);
+  const customPrice = cells.reduce((a, c, i) => a + mixNorm[i] * c.price, 0) || 1;
+  const customGM    = cells.reduce((a, c, i) => a + mixNorm[i] * c.price * c.gm, 0) / customPrice;
+
+  // 酒場：有填總營業額（> 0）→ 總營業額 × 銷售組合平均毛利率（已扣變動成本）；
+  // 沒填 → 逐品項月售量 × 售價 × 毛利率。兩種都再扣「返還毛利的 X%」
+  const b2bRevInput   = Math.max(0, +document.getElementById('b2b_revenue').value || 0);
+  const useB2BRevenue = b2bEnabled && b2bRevInput > 0;
+  const mixEffGM      = mixAllZero ? 0 : Math.max(0, customGM - varCostRate);
+  const b2bRevGP      = useB2BRevenue ? b2bRevInput * mixEffGM : 0;
+  const b2bQtyEff = cells.map(c => (b2bEnabled && !useB2BRevenue && c.active) ? (b2bQty[c.f][c.t] || 0) : 0);
   const b2bContribPer = cells.map((c, i) =>
     b2bQtyEff[i] * c.price * c.gm * (1 - B2B_REBATE)
   );
-  const b2bContrib = b2bContribPer.reduce((a, b) => a + b, 0);
+  const b2bContrib = useB2BRevenue
+    ? b2bRevGP * (1 - B2B_REBATE)
+    : b2bContribPer.reduce((a, b) => a + b, 0);
   const directFC   = Math.max(0, fixedTotal - b2bContrib);
-  // 月售量收合標題：只計在賣的口味 × 品項
+  // 月售量收合標題：只計在賣的口味 × 品項；改用總營業額時標示份數不計
   const b2bQtyTotal = cells.reduce((a, c) => a + (c.active ? (+b2bQty[c.f][c.t] || 0) : 0), 0);
-  document.getElementById('b2b_qty_title').textContent = '各品項月售量（共 ' + fmt(b2bQtyTotal) + ' 份）';
+  document.getElementById('b2b_qty_title').textContent = useB2BRevenue
+    ? '各品項月售量（已改用總營業額，品項份數不計）'
+    : '各品項月售量（共 ' + fmt(b2bQtyTotal) + ' 份）';
+  document.getElementById('b2b_method').textContent = useB2BRevenue
+    ? '依總營業額 × 平均毛利率估算（銷售組合毛利率扣變動成本 = ' + (mixEffGM * 100).toFixed(1) + '%）'
+    : '依各品項月售量計算（總營業額填 0）';
 
   // Helper: weighted scenario from a subset of cells (equal-unit weighting)
   function buildScenarioFromCells(label, key, list) {
@@ -1141,14 +1173,7 @@ function calc() {
   }
   // 平均混合 — equal units across all active cells
   scenarios.push(buildScenarioFromCells('平均混合', 'avg', activeCells));
-  // 自訂 — user-defined per-cell mix；未在賣的比例視為 0，其餘重新正規化
-  let mixSum = 0;
-  for (const c of activeCells) mixSum += (+customMix[c.f][c.t] || 0);
-  const mixAllZero = !(mixSum > 0);
-  if (mixSum === 0) mixSum = 1;
-  const mixNorm = cells.map(c => c.active ? (+customMix[c.f][c.t] || 0) / mixSum : 0);
-  const customPrice = cells.reduce((a, c, i) => a + mixNorm[i] * c.price, 0) || 1;
-  const customGM    = cells.reduce((a, c, i) => a + mixNorm[i] * c.price * c.gm, 0) / customPrice;
+  // 自訂 — 銷售組合（比例已在上面算好）
   scenarios.push({ label: '自訂', price: customPrice, key: 'custom', gm: customGM });
 
   scenarios.forEach(s => {
@@ -1222,7 +1247,8 @@ function calc() {
     b2bTotalRow.classList.remove('hidden');
     document.getElementById('b2b_total_label').textContent = targetProfit > 0
       ? '目標達成時 · 全通路營業額' : '損益平衡時 · 全通路營業額';
-    const barRevenue   = cells.reduce((a, c, i) => a + b2bQtyEff[i] * c.price, 0);
+    const barRevenue   = useB2BRevenue ? b2bRevInput
+      : cells.reduce((a, c, i) => a + b2bQtyEff[i] * c.price, 0);
     const totalRevenue = bep + barRevenue;
     document.getElementById('b2b_total_direct').textContent = bepOk ? fmt(bep) + ' 元' : '—';
     document.getElementById('b2b_total_bar').textContent    = fmt(barRevenue) + ' 元';
@@ -1232,8 +1258,8 @@ function calc() {
     const blendedGMRate = totalRevenue > 0 && isFinite(totalRevenue)
       ? (directGP + b2bContrib) / totalRevenue : 0;
     document.getElementById('b2b_blended_gm').textContent  = bepOk ? (blendedGMRate * 100).toFixed(1) + '%' : '—';
-    const totalRebate = cells.reduce((a, c, i) =>
-      a + b2bQtyEff[i] * c.price * c.gm * B2B_REBATE, 0);
+    const totalRebate = useB2BRevenue ? b2bRevGP * B2B_REBATE
+      : cells.reduce((a, c, i) => a + b2bQtyEff[i] * c.price * c.gm * B2B_REBATE, 0);
     document.getElementById('b2b_contrib_display').textContent = fmt(b2bContrib);
     // Group impact rows by type for readability
     const cellRowsByType = types.map((tp, ti) => {
@@ -1252,7 +1278,13 @@ function calc() {
         </div>
       ` : '';
     }).filter(Boolean).join('');
-    const itemRows = cellRowsByType || '<div class="text-stone-400 italic">尚未填入月售量</div>';
+    const itemRows = useB2BRevenue
+      ? (mixAllZero
+          ? '<div class="text-rose-500">銷售組合沒有在賣的品項或比例為 0，平均毛利率以 0 計</div>'
+          : `<div class="flex justify-between text-stone-400">
+               <span>${fmt(b2bRevInput)} 元 × 平均毛利率 ${(mixEffGM * 100).toFixed(1)}%・愛嬌毛利</span><span class="num">+${fmt(b2bRevGP)} 元</span>
+             </div>`)
+      : (cellRowsByType || '<div class="text-stone-400 italic">尚未填入月售量</div>');
     document.getElementById('b2b_impact').innerHTML = `
       <div class="flex justify-between items-center font-bold text-base text-stone-700">
         <span>酒場銷售總營業額</span><span class="num">${fmt(barRevenue)} 元</span>
