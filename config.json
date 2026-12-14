@@ -68,7 +68,7 @@
     },
     "staffing": {
       "fulltimeCost": 50400,
-      "ptHours": 40,
+      "ptHours": 24,
       "ptWage": 200,
       "ptOnCostPct": 6.2
     },

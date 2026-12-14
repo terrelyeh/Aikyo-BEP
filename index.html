@@ -62,7 +62,7 @@
     <div class="mb-10 relative">
       <a href="https://aikyo-pos.vercel.app/" target="_blank" rel="noopener" class="absolute top-0 right-0 tag bg-stone-100 text-stone-500 hover:bg-stone-200 hover:text-stone-700 transition-colors duration-150">愛嬌青春 POS ↗</a>
       <div class="flex flex-wrap items-center gap-2 mb-3">
-        <span class="tag bg-stone-100 text-stone-600" id="tag_staff">正職＋兼職 40 小時／月</span>
+        <span class="tag bg-stone-100 text-stone-600" id="tag_staff">正職＋兼職 24 小時／月</span>
         <span class="tag bg-stone-100 text-stone-600">2026-02-23</span>
       </div>
       <h1 class="text-3xl lg:text-4xl font-bold mb-2">愛嬌損益平衡分析</h1>
@@ -150,7 +150,7 @@
               <span class="text-base text-stone-600">週末每天營業小時</span>
               <div class="flex items-center gap-1"><input type="number" id="we_hours" value="6.5" min="0" max="24" step="0.5" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
             </div>
-            <p class="text-xs text-stone-400">預設週一公休：平日（週二～週五）4 天＋週末 2 天</p>
+            <p class="text-xs text-stone-400">預設週一公休：週二～週五 12:00–17:30（5.5 小時）、週六日 11:00–17:30（6.5 小時）</p>
             <div class="rounded-lg bg-stone-50 px-3 py-2 space-y-1">
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-stone-700">每月營業天數</span>
@@ -234,8 +234,9 @@
               <p class="text-base text-stone-600">兼職</p>
               <div class="flex items-center justify-between pl-2">
                 <span class="text-sm text-stone-600">每月時數</span>
-                <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="40" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
+                <div class="flex items-center gap-1"><input type="number" id="pt_hours" value="24" min="0" max="744" step="1" onchange="calc()" /> <span class="text-sm text-stone-400">小時</span></div>
               </div>
+              <p class="text-xs text-stone-400 pl-2">預設：正職每週上 5 天，兼職補 1 天＝平日 5.5 小時 × 52 ÷ 12 ≈ 23.8，取 24</p>
               <div class="flex items-center justify-between pl-2">
                 <span class="text-sm text-stone-600">時薪</span>
                 <div class="flex items-center gap-1"><input type="number" id="pt_wage" value="200" min="0" max="2000" step="5" onchange="calc()" /> <span class="text-sm text-stone-400">元</span></div>
@@ -247,17 +248,17 @@
               <p class="text-xs text-stone-400 pl-2 leading-relaxed">6.2% 只含職災 0.19%＋勞退 6%。若加勞健保約 19.8%（概算：勞保＋就保 12.5% × 70%、職災 0.19%、健保 5.17% × 60% × 1.56、勞退 6%）</p>
               <div class="flex items-center justify-between">
                 <span class="text-sm font-semibold text-stone-700">兼職每月成本</span>
-                <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">8,496 元</span>
+                <span class="num text-sm font-semibold text-blue-600" id="pt_cost_display">5,098 元</span>
               </div>
-              <p class="num text-xs text-stone-400" id="pt_hours_display">40 小時 × 200 元 × (1 + 6.2%)</p>
-              <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 26%</p>
+              <p class="num text-xs text-stone-400" id="pt_hours_display">24 小時 × 200 元 × (1 + 6.2%)</p>
+              <p class="num text-xs text-stone-400" id="pt_coverage">兼職時數 ÷ 每月營業時數 = 涵蓋 16%</p>
               <p class="hidden text-xs text-rose-500" id="pt_coverage_warn">⚠ 目前人力無法涵蓋全部營業時間</p>
             </div>
             <p class="text-xs text-stone-400">註：2027-01-01 起基本工資調為月薪 30,900／時薪 205。</p>
             <div class="rounded-xl px-3 py-3 mt-1" style="background:#F0EBE3; border:1px solid #DDD7CC;">
               <div class="flex items-center justify-between">
                 <span class="text-base font-bold text-stone-800">固定成本合計</span>
-                <span class="num text-base font-bold text-stone-800" id="total_fixed_display">96,865 元</span>
+                <span class="num text-base font-bold text-stone-800" id="total_fixed_display">72,898 元</span>
               </div>
             </div>
           </div>
@@ -271,7 +272,7 @@
         <div class="card bep-glow p-6 text-center relative">
           <button id="reset_profit" onclick="document.getElementById('target_profit').value=0;calc()" class="hidden absolute top-4 right-4 flex items-center gap-1 text-xs text-stone-400 hover:text-orange-500 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115.36-5.36M20 15a9 9 0 01-15.36 5.36"/></svg>Reset</button>
           <span id="bep_badge" class="inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-4">損益平衡點（BEP）月營業額</span>
-          <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">161,442</div>
+          <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">104,402</div>
           <div class="text-stone-400 text-base mb-3">元 / 月</div>
           <div class="flex items-center justify-center gap-2 mb-5">
             <span class="text-sm text-stone-400">目標月利潤</span>
@@ -279,7 +280,7 @@
             <span class="text-sm text-stone-400">元</span>
           </div>
           <div id="bep_formula" class="flex justify-center gap-4 text-sm text-stone-500">
-            <span><span id="bep_fc_label">固定成本</span> <span id="bep_fixed" class="font-semibold text-stone-700">96,865</span> 元</span>
+            <span><span id="bep_fc_label">固定成本</span> <span id="bep_fixed" class="font-semibold text-stone-700">72,898</span> 元</span>
             <span>÷</span>
             <span>混合毛利率 <span id="bep_gm" class="font-semibold text-stone-700">60%</span></span>
           </div>
@@ -373,17 +374,17 @@
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-orange-50 rounded-xl p-4 text-center">
               <p class="text-sm text-stone-500 mb-1">月銷售目標</p>
-              <p class="num text-3xl font-bold text-orange-600" id="s_monthly">1,077</p>
+              <p class="num text-3xl font-bold text-orange-600" id="s_monthly">588</p>
               <p class="text-sm text-stone-400">份 / 月</p>
             </div>
             <div class="bg-amber-50 rounded-xl p-4 text-center">
               <p class="text-sm text-stone-500 mb-1">每日目標</p>
-              <p class="num text-3xl font-bold text-amber-600" id="s_daily">42</p>
+              <p class="num text-3xl font-bold text-amber-600" id="s_daily">23</p>
               <p class="text-sm text-stone-400">份 / 日</p>
             </div>
             <div class="bg-yellow-50 rounded-xl p-4 text-center">
               <p class="text-sm text-stone-500 mb-1">每小時目標</p>
-              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">5.25</p>
+              <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.88</p>
               <p class="text-sm text-stone-400">份 / 小時</p>
             </div>
           </div>
