@@ -32,7 +32,7 @@
     .scenario-btn { transition: all 150ms; }
     .scenario-btn.active { background: #E8744F; color: #fff; }
     .tag { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
-    .section-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #78716c; margin-bottom: 1rem; }
+    .section-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #78716c; margin-bottom: 0.75rem; }
     .cost-label { font-size: 13.5px; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
@@ -56,10 +56,10 @@
     </div>
   </div>
 
-  <div id="main_content" class="max-w-6xl mx-auto px-6 py-8" style="display:none">
+  <div id="main_content" class="max-w-6xl mx-auto px-5 py-6" style="display:none">
 
     <!-- Header -->
-    <div class="mb-10 relative">
+    <div class="mb-8 relative">
       <a href="https://aikyo-pos.vercel.app/" target="_blank" rel="noopener" class="absolute top-0 right-0 tag bg-stone-100 text-stone-500 hover:bg-stone-200 hover:text-stone-700 transition-colors duration-150">愛嬌青春 POS ↗</a>
       <div class="flex flex-wrap items-center gap-2 mb-3">
         <span class="tag bg-stone-100 text-stone-600" id="tag_staff">正職＋兼職 24 小時／月</span>
@@ -69,13 +69,13 @@
       <p class="text-stone-500 text-base">調整參數，所有數字即時更新。適合與團隊溝通討論。</p>
     </div>
 
-    <div class="grid lg:grid-cols-[360px_1fr] gap-8">
+    <div class="grid lg:grid-cols-[360px_1fr] gap-6">
 
       <!-- LEFT: Controls -->
-      <div class="space-y-4">
+      <div class="space-y-3">
 
         <!-- 產品設定 -->
-        <div class="card p-5" id="card_products">
+        <div class="card p-4" id="card_products">
           <div class="flex items-center justify-between">
             <button onclick="toggleCard('products')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
               <svg id="card_products_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -86,9 +86,9 @@
               編輯口味/品項
             </button>
           </div>
-          <div id="card_products_body" class="hidden mt-4">
+          <div id="card_products_body" class="hidden mt-3">
             <!-- 目前在賣：口味 / 品項各一排勾選框；沒勾的不計入銷售組合、毛利率、BEP（資料保留） -->
-            <div class="mb-4 rounded-lg bg-stone-50 px-3 py-2.5 space-y-1.5">
+            <div class="mb-3 rounded-lg bg-stone-50 px-3 py-2 space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-stone-600">目前在賣</span>
                 <button onclick="saveDefaults('products')" id="save_prod_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2 py-0.5 transition-colors duration-150 cursor-pointer" title="把目前勾選的在賣口味／品項存為預設值">
@@ -99,12 +99,12 @@
               <div id="active_toggles" class="space-y-1"></div>
               <p class="text-xs text-stone-400">沒勾的不計入銷售組合與損益平衡，價格、比例、月售量都會保留</p>
             </div>
-            <div id="matrix_container" class="space-y-4"></div>
+            <div id="matrix_container" class="space-y-3"></div>
           </div>
         </div>
 
         <!-- 通路設定 -->
-        <div class="card p-5" style="background:#F6F3FF; border-color:#DDD6F5;">
+        <div class="card p-4" style="background:#F6F3FF; border-color:#DDD6F5;">
           <div class="flex items-center justify-between mb-3">
             <p class="section-label" style="margin-bottom:0">通路設定</p>
             <div class="flex items-center gap-2">
@@ -137,8 +137,8 @@
         </div>
 
         <!-- 營運設定 -->
-        <div class="card p-5">
-          <div class="flex items-center justify-between mb-4">
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-3">
             <p class="section-label" style="margin-bottom:0">營運設定</p>
             <button onclick="saveDefaults('operations')" id="save_ops_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的值存為預設值">
               <span id="save_ops_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
@@ -178,7 +178,7 @@
         </div>
 
         <!-- 變動成本 -->
-        <div class="card p-5">
+        <div class="card p-4">
           <p class="section-label">變動成本</p>
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -200,8 +200,8 @@
         </div>
 
         <!-- 固定成本 -->
-        <div class="card p-5">
-          <div class="flex items-center justify-between mb-4">
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-3">
             <p class="section-label" style="margin-bottom:0">每月固定成本</p>
             <button onclick="saveDefaults('fixedCosts')" id="save_fc_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="把目前的值存為預設值">
               <span id="save_fc_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
@@ -278,15 +278,15 @@
       </div>
 
       <!-- RIGHT: Results -->
-      <div class="space-y-4">
+      <div class="space-y-3">
 
         <!-- BEP 結果 -->
-        <div class="card bep-glow p-6 text-center relative">
-          <button id="reset_profit" onclick="document.getElementById('target_profit').value=0;calc()" class="hidden absolute top-4 right-4 flex items-center gap-1 text-xs text-stone-400 hover:text-orange-500 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115.36-5.36M20 15a9 9 0 01-15.36 5.36"/></svg>Reset</button>
-          <span id="bep_badge" class="inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-4">損益平衡點（BEP）月營業額</span>
+        <div class="card bep-glow p-5 text-center relative">
+          <button id="reset_profit" onclick="document.getElementById('target_profit').value=0;calc()" class="hidden absolute top-3 right-3 flex items-center gap-1 text-xs text-stone-400 hover:text-orange-500 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115.36-5.36M20 15a9 9 0 01-15.36 5.36"/></svg>Reset</button>
+          <span id="bep_badge" class="inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-3">損益平衡點（BEP）月營業額</span>
           <div class="num text-5xl lg:text-7xl font-bold mb-2" id="bep_display" style="color:#E8744F">104,402</div>
           <div class="text-stone-400 text-base mb-3">元 / 月</div>
-          <div class="flex items-center justify-center gap-2 mb-5">
+          <div class="flex items-center justify-center gap-2 mb-4">
             <span class="text-sm text-stone-400">目標月利潤</span>
             <input type="number" id="target_profit" value="0" min="0" max="500000" step="5000" onchange="calc()" style="width:120px" />
             <span class="text-sm text-stone-400">元</span>
@@ -304,7 +304,7 @@
           <div id="b2b_contrib_row" class="hidden mt-2 flex justify-center">
             <span class="text-xs text-purple-600 bg-purple-50 rounded-full px-3 py-1">🍻 酒場月貢獻 <span id="b2b_contrib_display">0</span> 元（利潤）已抵固定成本</span>
           </div>
-          <div id="b2b_total_row" class="hidden mt-6 -mx-6 -mb-6 px-5 py-5 rounded-b-2xl" style="background:#F5F0E8; border-top:1px dashed #D4CCBE;">
+          <div id="b2b_total_row" class="hidden mt-6 -mx-5 -mb-5 px-5 py-4 rounded-b-2xl" style="background:#F5F0E8; border-top:1px dashed #D4CCBE;">
             <div class="flex items-center justify-center mb-3">
               <span class="text-xs font-bold tracking-wide text-stone-500 bg-white border border-stone-200 rounded-full px-3 py-1" id="b2b_total_label">損益平衡時 · 全通路營業額</span>
             </div>
@@ -330,8 +330,8 @@
         </div>
 
         <!-- 品項情境 -->
-        <div class="card result-card p-5">
-          <div class="flex items-start justify-between gap-3 mb-4 flex-wrap">
+        <div class="card result-card p-4">
+          <div class="flex items-start justify-between gap-3 mb-3 flex-wrap">
             <p class="section-label flex-shrink-0" style="margin-bottom:0">銷量目標情境</p>
             <div class="inline-flex bg-stone-200 rounded-full p-1 gap-1">
               <button onclick="setViewMode('salesMix')" id="vm_mix" class="text-sm font-semibold px-4 py-1.5 rounded-full transition-colors cursor-pointer">📊 銷售組合</button>
@@ -340,7 +340,7 @@
           </div>
 
           <!-- View: 銷售組合 -->
-          <div id="view_salesMix" class="mb-5 bg-orange-50 border border-orange-100 rounded-xl px-4 py-3">
+          <div id="view_salesMix" class="mb-4 bg-orange-50 border border-orange-100 rounded-xl px-4 py-3">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-bold text-orange-700">月銷量分布（依目前比例分攤）</span>
               <div class="flex items-center gap-2">
@@ -357,7 +357,7 @@
           </div>
 
           <!-- View: 平均銷售 (情境對照表) -->
-          <div id="view_reference" class="mb-5 hidden bg-stone-50 border border-stone-200 rounded-xl px-4 py-3">
+          <div id="view_reference" class="mb-4 hidden bg-stone-50 border border-stone-200 rounded-xl px-4 py-3">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-bold text-stone-600">🔍 平均銷售（情境對照）</span>
               <span class="text-xs text-stone-400">點選任一列切換主指標</span>
@@ -384,17 +384,17 @@
           </div>
 
           <div class="grid grid-cols-3 gap-3">
-            <div class="bg-orange-50 rounded-xl p-4 text-center">
+            <div class="bg-orange-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">月銷售目標</p>
               <p class="num text-3xl font-bold text-orange-600" id="s_monthly">588</p>
               <p class="text-sm text-stone-400">份 / 月</p>
             </div>
-            <div class="bg-amber-50 rounded-xl p-4 text-center">
+            <div class="bg-amber-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">每日目標</p>
               <p class="num text-3xl font-bold text-amber-600" id="s_daily">23</p>
               <p class="text-sm text-stone-400">份 / 日</p>
             </div>
-            <div class="bg-yellow-50 rounded-xl p-4 text-center">
+            <div class="bg-yellow-50 rounded-xl p-3 text-center">
               <p class="text-sm text-stone-500 mb-1">每小時目標</p>
               <p class="num text-3xl font-bold text-yellow-600" id="s_hourly">3.88</p>
               <p class="text-sm text-stone-400">份 / 小時</p>
@@ -410,7 +410,7 @@
         </div>
 
         <!-- P&L 敏感度圖 -->
-        <div class="card p-5">
+        <div class="card p-4">
           <p class="section-label">損益敏感度</p>
           <p class="text-sm text-stone-400 mb-4" id="chart_desc">不同月營業額下的損益金額 — 綠色為獲利、紅色為虧損</p>
           <canvas id="bepChart" height="190"></canvas>
@@ -418,7 +418,7 @@
         </div>
 
         <!-- 成本結構圖 -->
-        <div class="card p-5">
+        <div class="card p-4">
           <p class="section-label">固定成本結構</p>
           <div id="cost_bars" class="space-y-2"></div>
         </div>
@@ -426,7 +426,7 @@
       </div>
     </div>
 
-    <div class="flex items-center justify-center gap-3 mt-10">
+    <div class="flex items-center justify-center gap-3 mt-8">
       <p class="text-sm text-stone-400">僅供內部溝通參考 · 數字可調整 · 不代表最終決策</p>
       <a href="https://github.com/terrelyeh/Aikyo-BEP" target="_blank" rel="noopener" class="text-stone-300 hover:text-stone-500 transition-colors duration-150" title="GitHub Repo">
         <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -786,7 +786,7 @@ function renderMatrix() {
       const cell = matrix[fi][ti];
       const rowOn = typeOn && isActive(fl);
       return `
-        <div class="rounded-lg bg-stone-50 px-3 py-2.5" ${rowOn ? '' : 'style="opacity:0.45" title="未在賣：不計入銷售組合與損益平衡"'}>
+        <div class="rounded-lg bg-stone-50 px-3 py-2" ${rowOn ? '' : 'style="opacity:0.45" title="未在賣：不計入銷售組合與損益平衡"'}>
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-sm font-semibold" style="color:${fc.hex}">${escapeHtml(fl.name)}</span>
             <div class="flex items-center gap-1">
@@ -1279,11 +1279,11 @@ function calc() {
   const bepNumEl = document.getElementById('bep_display');
   if (targetProfit > 0) {
     badgeEl.textContent = '目標月營業額';
-    badgeEl.className = 'inline-block text-sm font-bold tracking-wide text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-full px-4 py-1.5 mb-4';
+    badgeEl.className = 'inline-block text-sm font-bold tracking-wide text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-full px-4 py-1.5 mb-3';
     bepNumEl.style.color = '#059669';
   } else {
     badgeEl.textContent = '損益平衡點（BEP）月營業額';
-    badgeEl.className = 'inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-4';
+    badgeEl.className = 'inline-block text-sm font-bold tracking-wide text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-4 py-1.5 mb-3';
     bepNumEl.style.color = '#E8744F';
   }
   bepNumEl.textContent = bepOk ? fmt(bep) : '—';
