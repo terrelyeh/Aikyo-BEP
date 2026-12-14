@@ -74,31 +74,50 @@
       <div class="space-y-3">
 
         <!-- 產品設定 -->
+        <!-- 兩種模式：簡易（預設，只填平均毛利率＋平均單價）／進階（口味 × 品項，預設收起）。切換不丟資料 -->
         <div class="card p-4" id="card_products">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <button onclick="toggleCard('products')" class="flex items-center gap-1.5 cursor-pointer group" title="收合 / 展開">
               <svg id="card_products_chev" class="w-3 h-3 text-stone-400 group-hover:text-stone-600 transition-transform duration-200" style="transform:rotate(-90deg)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               <p class="section-label group-hover:text-stone-700 transition-colors" style="margin-bottom:0">產品設定</p>
             </button>
-            <button onclick="openItemsModal()" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="編輯口味與品項">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-              編輯口味/品項
+            <div class="inline-flex bg-stone-200 rounded-full p-0.5 gap-0.5">
+              <button onclick="setProductMode('simple')" id="pm_simple" class="text-xs font-semibold px-2.5 py-1 rounded-full transition-colors cursor-pointer" title="只填平均毛利率與平均單價">簡易</button>
+              <button onclick="setProductMode('advanced')" id="pm_advanced" class="text-xs font-semibold px-2.5 py-1 rounded-full transition-colors cursor-pointer" title="口味 × 品項、目前在賣、銷售組合">進階</button>
+            </div>
+            <button onclick="saveDefaults('products')" id="save_prod_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2 py-1 transition-colors duration-150 cursor-pointer" title="把目前的產品設定（模式、平均毛利率／單價、在賣勾選）存為預設值">
+              <span id="save_prod_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
+              <span id="save_prod_label">💾 存為預設值</span>
             </button>
           </div>
+          <!-- 簡易模式：兩個數字；初始值 = 預設銷售組合的混合毛利率 69.8%、平均單價 178 元（月營業額 ÷ 月份數 = 177.5） -->
+          <div id="simple_body" class="mt-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-base text-stone-600">平均毛利率</span>
+              <div class="flex items-center gap-1"><input type="number" id="simple_gm" value="69.8" min="0" max="100" step="0.1" oninput="calc()" /> <span class="text-sm text-stone-400">%</span></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-base text-stone-600">平均單價</span>
+              <div class="flex items-center gap-1"><input type="number" id="simple_price" value="178" min="1" max="10000" step="1" oninput="calc()" /> <span class="text-sm text-stone-400">元／份</span></div>
+            </div>
+            <p class="text-xs text-stone-400">要看各口味、品項的明細，切到「進階」</p>
+          </div>
+          <div id="adv_wrap" class="hidden">
           <div id="card_products_body" class="hidden mt-3">
+            <div class="flex justify-end mb-2">
+              <button onclick="openItemsModal()" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2.5 py-1 transition-colors duration-150 cursor-pointer" title="編輯口味與品項">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                編輯口味/品項
+              </button>
+            </div>
             <!-- 目前在賣：口味 / 品項各一排勾選框；沒勾的不計入銷售組合、毛利率、BEP（資料保留） -->
             <div class="mb-3 rounded-lg bg-stone-50 px-3 py-2 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-stone-600">目前在賣</span>
-                <button onclick="saveDefaults('products')" id="save_prod_btn" class="flex items-center gap-1 text-xs text-stone-500 hover:text-orange-600 border border-stone-200 hover:border-orange-300 rounded-full px-2 py-0.5 transition-colors duration-150 cursor-pointer" title="把目前勾選的在賣口味／品項存為預設值">
-                  <span id="save_prod_spinner" class="hidden inline-block w-2.5 h-2.5 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></span>
-                  <span id="save_prod_label">💾 存為預設值</span>
-                </button>
-              </div>
+              <span class="text-xs font-semibold text-stone-600">目前在賣</span>
               <div id="active_toggles" class="space-y-1"></div>
               <p class="text-xs text-stone-400">沒勾的不計入銷售組合與損益平衡，價格、比例、月售量都會保留</p>
             </div>
             <div id="matrix_container" class="space-y-3"></div>
+          </div>
           </div>
         </div>
 
@@ -353,11 +372,14 @@
         <div class="card result-card p-4">
           <div class="flex items-start justify-between gap-3 mb-3 flex-wrap">
             <p class="section-label flex-shrink-0" style="margin-bottom:0">銷量目標情境</p>
-            <div class="inline-flex bg-stone-200 rounded-full p-1 gap-1">
+            <div class="inline-flex bg-stone-200 rounded-full p-1 gap-1" id="vm_toggle">
               <button onclick="setViewMode('salesMix')" id="vm_mix" class="text-sm font-semibold px-4 py-1.5 rounded-full transition-colors cursor-pointer">📊 銷售組合</button>
               <button onclick="setViewMode('reference')" id="vm_ref" class="text-sm font-semibold px-4 py-1.5 rounded-full transition-colors cursor-pointer">🔍 平均銷售</button>
             </div>
           </div>
+
+          <!-- 簡易模式：銷售組合表與情境對照都隱藏，只留這一行 -->
+          <p id="s_simple_hint" class="hidden mb-4 text-xs text-stone-400">依平均毛利率與平均單價換算份數・進階模式才有品項明細</p>
 
           <!-- View: 銷售組合 -->
           <div id="view_salesMix" class="mb-4 bg-orange-50 border border-orange-100 rounded-xl px-4 py-3">
@@ -576,6 +598,7 @@ let matrix = flavors.map(() => types.map(() => ({ price: 150, gm: 62 })));
 let b2bQty    = makeMatrix(0);
 let customMix = makeMatrix(0);
 
+let productMode = 'simple';     // 'simple'（平均毛利率＋平均單價）| 'advanced'（口味 × 品項）；舊 config 缺省 = simple
 let viewMode = 'salesMix';      // 'salesMix' | 'reference'
 let currentScenario = 'custom'; // when viewMode = salesMix, always 'custom'
 let chart = null;
@@ -645,11 +668,15 @@ async function bootstrap() {
   renderB2BQty();
   renderScenarioButtons();
   renderCustomMix();
-  setViewMode(viewMode);  // apply initial segmented-control styling; calls calc()
   applyCardCollapseStates();
+  applyProductMode();     // 模式切換鈕樣式＋顯示/隱藏；內部呼叫 setViewMode → calc()
 }
 
 function applyDefaults(d) {
+  // 產品設定模式：缺省（舊 config）= 簡易，兩個數字維持 HTML 內建初始值（69.8% / 178 元）
+  productMode = d.productMode === 'advanced' ? 'advanced' : 'simple';
+  setIfNum('simple_gm',    d.simpleGm);
+  setIfNum('simple_price', d.simpleAvgPrice);
   if (d.operations) {
     const o = d.operations;
     // 舊格式（days / hours 每月天數 × 每日時數）無法拆成平日 / 週末，
@@ -729,6 +756,9 @@ function readCurrentConfig() {
         rebate: +document.getElementById('b2b_rebate').value
       },
       b2bRevenue: Math.max(0, +document.getElementById('b2b_revenue').value || 0),
+      productMode,
+      simpleGm:       +document.getElementById('simple_gm').value || 0,
+      simpleAvgPrice: +document.getElementById('simple_price').value || 0,
       salesMix: customMix.map(row => row.map(v => +v || 0))
     }
   };
@@ -1105,6 +1135,10 @@ function calc() {
   const otherFixed  = +document.getElementById('other_fixed').value || 0;
   const varCostRate = +document.getElementById('var_cost_pct').value / 100;
   const targetProfit= +document.getElementById('target_profit').value;
+  // 簡易模式：只用平均毛利率＋平均單價；進階模式的資料照算但不採用（切回來不丟）
+  const simple      = productMode === 'simple';
+  const simpleGM    = (+document.getElementById('simple_gm').value || 0) / 100;
+  const simplePrice = +document.getElementById('simple_price').value || 0;
 
   const ptCost = ptHours * ptWage * (1 + ptOnCost);
 
@@ -1176,7 +1210,9 @@ function calc() {
   // 自訂 — 銷售組合（比例已在上面算好）
   scenarios.push({ label: '自訂', price: customPrice, key: 'custom', gm: customGM });
 
-  scenarios.forEach(s => {
+  // 簡易模式只有這一個情境：BEP = 固定成本 ÷（平均毛利率 − 變動成本率）
+  const simpleScn = { label: '平均', key: 'simple', price: simplePrice, gm: simpleGM };
+  [...scenarios, simpleScn].forEach(s => {
     const effectiveGM = s.gm - varCostRate;
     s.effectiveGM = effectiveGM;
     s.bep = effectiveGM > 0 ? (directFC + targetProfit) / effectiveGM : Infinity;
@@ -1187,7 +1223,8 @@ function calc() {
   renderMixBreakdownTable(customScn, mixNorm);
 
   // Active scenario（對照情境的品項 / 口味被取消勾選時退回平均混合）
-  let active = scenarios.find(s => s.key === currentScenario);
+  // 簡易模式不動 currentScenario，切回進階時維持原本的檢視
+  let active = simple ? simpleScn : scenarios.find(s => s.key === currentScenario);
   if (!active) {
     currentScenario = 'avg';
     active = scenarios.find(s => s.key === 'avg');
@@ -1199,6 +1236,8 @@ function calc() {
   // 分母 ≤ 0 時不印 ∞ / NaN，改成一句白話
   const bepOk = isFinite(bep);
   const bepReason = bepOk ? ''
+    : simple
+      ? '毛利率低於或等於變動成本率，賣越多也無法打平'
     : noActive
       ? '沒有勾選任何在賣的口味或品項，請到「產品設定」勾選'
     : (currentScenario === 'custom' && mixAllZero)
@@ -1207,7 +1246,8 @@ function calc() {
   const bepZeroReason = (bepOk && bep <= 0)
     ? (fixedTotal <= 0 ? '固定成本為 0，不需要營業額就能打平' : '酒場貢獻已抵掉全部固定成本，直營不需要營業額就能打平')
     : '';
-  const hoursReason = days <= 0 ? '營業天數為 0，無法換算每日／每小時'
+  const hoursReason = (simple && bepOk && !(simplePrice > 0)) ? '平均單價須大於 0，才能換算份數'
+    : days <= 0 ? '營業天數為 0，無法換算每日／每小時'
     : totalHours <= 0 ? '營業時數為 0，無法換算每小時' : '';
   // 月 / 日 / 時份數：任一分母 ≤ 0 回傳 null，畫面顯示「—」
   const unitsOf = s => (isFinite(s.bep) && s.price > 0) ? s.bep / s.price : null;
@@ -1352,7 +1392,7 @@ function calc() {
     : numeratorLabel + ' <span class="font-semibold text-stone-700">' + fmt(numeratorValue) + '</span>';
   const denominatorStr = varCostRate > 0
     ? '(毛利率 ' + (gm * 100).toFixed(1) + '% − 變動 ' + Math.round(varCostRate * 100) + '%) = <span class="font-semibold text-stone-700">' + ((gm - varCostRate) * 100).toFixed(1) + '%</span>'
-    : '混合毛利率 <span class="font-semibold text-stone-700">' + (gm * 100).toFixed(1) + '%</span>';
+    : (simple ? '平均' : '混合') + '毛利率 <span class="font-semibold text-stone-700">' + (gm * 100).toFixed(1) + '%</span>';
   document.getElementById('bep_formula').innerHTML =
     '<span class="num">' + numeratorStr + ' 元</span><span>÷</span><span class="num">' + denominatorStr + '</span>';
 
@@ -1558,9 +1598,10 @@ function setViewMode(mode) {
   } else if (mode === 'reference' && currentScenario === 'custom') {
     currentScenario = 'avg';
   }
-  // Toggle visibility
-  document.getElementById('view_salesMix').classList.toggle('hidden', mode !== 'salesMix');
-  document.getElementById('view_reference').classList.toggle('hidden', mode !== 'reference');
+  // Toggle visibility（簡易模式兩個檢視都藏起來）
+  const simple = productMode === 'simple';
+  document.getElementById('view_salesMix').classList.toggle('hidden', simple || mode !== 'salesMix');
+  document.getElementById('view_reference').classList.toggle('hidden', simple || mode !== 'reference');
   // Update segmented-control active styling
   const activeCls   = ['bg-stone-800', 'text-white', 'shadow-md'];
   const inactiveCls = ['text-stone-600', 'hover:bg-white/60'];
@@ -1576,7 +1617,30 @@ function setViewMode(mode) {
   calc();
 }
 
+// 產品設定模式切換：只改顯示與計算採用的數字，兩邊資料都留著（不自動存檔）
+function setProductMode(mode) {
+  productMode = mode === 'advanced' ? 'advanced' : 'simple';
+  applyProductMode();
+}
+function applyProductMode() {
+  const simple = productMode === 'simple';
+  const activeCls   = ['bg-stone-800', 'text-white', 'shadow-md'];
+  const inactiveCls = ['text-stone-600', 'hover:bg-white/60'];
+  [['pm_simple', simple], ['pm_advanced', !simple]].forEach(([id, on]) => {
+    const btn = document.getElementById(id);
+    activeCls.forEach(c => btn.classList.toggle(c, on));
+    inactiveCls.forEach(c => btn.classList.toggle(c, !on));
+  });
+  document.getElementById('simple_body').classList.toggle('hidden', !simple);
+  document.getElementById('adv_wrap').classList.toggle('hidden', simple);
+  document.getElementById('card_products_chev').style.visibility = simple ? 'hidden' : '';
+  document.getElementById('vm_toggle').classList.toggle('hidden', simple);
+  document.getElementById('s_simple_hint').classList.toggle('hidden', !simple);
+  setViewMode(viewMode);  // 依模式顯示/隱藏銷售組合與情境對照；內部呼叫 calc()
+}
+
 function toggleCard(name) {
+  if (name === 'products' && productMode === 'simple') return;  // 簡易模式沒有可收合的內容
   const body = document.getElementById(`card_${name}_body`);
   const chev = document.getElementById(`card_${name}_chev`);
   if (!body || !chev) return;
