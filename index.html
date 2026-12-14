@@ -538,6 +538,7 @@ let editFlavors = [];
 let editTypes = [];
 let editMatrix = [];
 let editMix = [];   // salesMix 跟著 modal 的增刪口味/品項一起調整形狀
+let editB2B = [];   // 酒場月售量同理，刪掉第 1 個口味時其他口味的月售量不能往前錯位
 
 function makeMatrix(fillVal) {
   return flavors.map(() => types.map(() => fillVal));
@@ -1423,6 +1424,7 @@ function openItemsModal() {
   editTypes   = clone(types);
   editMatrix  = clone(matrix);
   editMix     = clone(customMix);
+  editB2B     = clone(b2bQty);
   renderModalList();
   document.getElementById('modal_error').classList.add('hidden');
   document.getElementById('items_modal').classList.remove('hidden');
@@ -1531,6 +1533,7 @@ function addFlavorRow() {
   // Extend matrix with a new row matching current types
   editMatrix.push(editTypes.map(() => ({ price: 100, gm: 60 })));
   editMix.push(editTypes.map(() => 0));
+  editB2B.push(editTypes.map(() => 0));
   renderModalList();
 }
 function removeFlavorRow(i) {
@@ -1538,6 +1541,7 @@ function removeFlavorRow(i) {
   editFlavors.splice(i, 1);
   editMatrix.splice(i, 1);
   editMix.splice(i, 1);
+  editB2B.splice(i, 1);
   renderModalList();
 }
 function addTypeRow() {
@@ -1546,6 +1550,7 @@ function addTypeRow() {
   // Extend each flavor row with a new column
   for (const row of editMatrix) row.push({ price: 100, gm: 60 });
   for (const row of editMix) row.push(0);
+  for (const row of editB2B) row.push(0);
   renderModalList();
 }
 function removeTypeRow(i) {
@@ -1553,6 +1558,7 @@ function removeTypeRow(i) {
   editTypes.splice(i, 1);
   for (const row of editMatrix) row.splice(i, 1);
   for (const row of editMix) row.splice(i, 1);
+  for (const row of editB2B) row.splice(i, 1);
   renderModalList();
 }
 function showModalError(msg) {
@@ -1621,6 +1627,9 @@ async function saveItemsToGitHub() {
       matrix  = normMatrix;
     }
     customMix = (data.config && data.config.defaults && data.config.defaults.salesMix) || cfg.defaults.salesMix;
+    // 酒場月售量不存檔，只在畫面上跟著增刪對齊
+    b2bQty = editFlavors.map((_, fi) => editTypes.map((_, ti) =>
+      +(editB2B[fi] && editB2B[fi][ti]) || 0));
     syncRuntimeArrays();
     renderMatrix();
     renderB2BQty();
